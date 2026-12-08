@@ -150,6 +150,8 @@ export interface Settings {
   reminderTime: string; // HH:mm
   weightUnit: 'g' | 'oz';
   tempUnit: 'F' | 'C';
+  /** Light / dark ("espresso") / follow the phone. */
+  theme: 'system' | 'light' | 'dark';
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -160,4 +162,5 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderTime: '12:00',
   weightUnit: 'g',
   tempUnit: 'F',
+  theme: 'system',
 };

@@ -1,6 +1,12 @@
 // Single source of truth for Spore-Cast's "kraft paper and spilled coffee" theme.
 // Colour tokens are taken verbatim from the design doc.
+import { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
+
+export type ThemeMode = 'system' | 'light' | 'dark';
+
+/** Provided by the store from Settings; screens outside it follow the system. */
+export const ThemeModeContext = createContext<ThemeMode>('system');
 
 export const palettes = {
   light: {
@@ -43,8 +49,9 @@ export const radius = 12;
 export const spacing = (n: number) => n * 4;
 
 export function useTheme() {
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
+  const system = useColorScheme();
+  const mode = useContext(ThemeModeContext);
+  const isDark = mode === 'system' ? system === 'dark' : mode === 'dark';
   const colors: Palette = isDark ? palettes.dark : palettes.light;
   return {
     isDark,

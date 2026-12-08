@@ -66,7 +66,7 @@ export function ObservationSheet({ batchId, visible, onClose }: { batchId: strin
       )}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Body style={{ color: contam ? colors.warning : colors.ink }}>Flag contamination</Body>
-        <Switch value={contam} onValueChange={setContam} trackColor={{ true: colors.warning, false: colors.spore }} thumbColor={colors.background} />
+        <Switch value={contam} onValueChange={setContam} trackColor={{ true: colors.warning, false: colors.spore }} thumbColor={colors.background} {...({ activeThumbColor: colors.background } as object)} />
       </View>
       {contam && (
         <ChipRow

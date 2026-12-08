@@ -56,7 +56,7 @@ export default function SettingsScreen() {
     }
   };
 
-  const switchProps = { trackColor: { true: colors.accent, false: colors.spore }, thumbColor: colors.background };
+  const switchProps = { trackColor: { true: colors.accent, false: colors.spore }, thumbColor: colors.background, activeThumbColor: colors.background } as object;
 
   return (
     <ScreenBackground>
@@ -85,6 +85,16 @@ export default function SettingsScreen() {
             </Row>
           )}
           {Platform.OS === 'web' && <Body muted style={{ fontSize: 12 }}>Notifications only work in the phone app.</Body>}
+        </Card>
+
+        <Heading style={{ fontSize: 20, marginTop: 8 }}>Appearance</Heading>
+        <Card style={{ gap: 8 }}>
+          <Body>Theme</Body>
+          <ChipRow
+            value={settings.theme}
+            onChange={(v) => set({ theme: v })}
+            options={[{ value: 'system', label: 'Match phone' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Espresso (dark)' }]}
+          />
         </Card>
 
         <Heading style={{ fontSize: 20, marginTop: 8 }}>Units</Heading>

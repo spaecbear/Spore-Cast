@@ -8,7 +8,7 @@ import { StoreProvider } from '../src/store/StoreProvider';
 import { useTheme } from '../src/theme';
 
 export default function RootLayout() {
-  const { colors, fonts, isDark } = useTheme();
+  const { colors } = useTheme();
   const [loaded] = useFonts({
     Fraunces_400Regular,
     Fraunces_600SemiBold,
@@ -21,6 +21,15 @@ export default function RootLayout() {
 
   return (
     <StoreProvider fallback={<View style={{ flex: 1, backgroundColor: colors.background }} />}>
+      <AppStack />
+    </StoreProvider>
+  );
+}
+
+function AppStack() {
+  const { colors, fonts, isDark } = useTheme();
+  return (
+    <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -33,6 +42,6 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
-    </StoreProvider>
+    </>
   );
 }

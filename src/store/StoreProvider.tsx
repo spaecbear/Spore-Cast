@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AppState as RNAppState } from 'react-native';
+import { Appearance, AppState as RNAppState, Platform } from 'react-native';
+import { ThemeModeContext } from '../theme';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { syncAll } from './actions';
 import { parseState, type AppState } from './state';
@@ -44,8 +45,19 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
     return () => sub.remove();
   }, [update]);
 
+  // Native pickers, alerts and the keyboard follow the app's theme choice too.
+  const themeMode = state?.settings.theme ?? 'system';
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    Appearance.setColorScheme?.(themeMode === 'system' ? null : themeMode);
+  }, [themeMode]);
+
   if (!state) return <>{fallback ?? null}</>;
-  return <StoreContext.Provider value={{ state, update }}>{children}</StoreContext.Provider>;
+  return (
+    <ThemeModeContext.Provider value={themeMode}>
+      <StoreContext.Provider value={{ state, update }}>{children}</StoreContext.Provider>
+    </ThemeModeContext.Provider>
+  );
 }
 
 export function useStore(): Store {

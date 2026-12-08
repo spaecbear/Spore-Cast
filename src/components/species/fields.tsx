@@ -29,7 +29,7 @@ export function Toggle({ label, value, onChange }: { label: string; value: boole
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <Body style={{ fontSize: 14, flex: 1 }}>{label}</Body>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.accent, false: colors.spore }} thumbColor={colors.background} />
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.accent, false: colors.spore }} thumbColor={colors.background} {...({ activeThumbColor: colors.background } as object)} />
     </View>
   );
 }
