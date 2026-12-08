@@ -141,8 +141,24 @@ describe('reading and regenerating', () => {
 
     expect(keep).toContain(done);
     expect(keep).toContain(skipped);
-    expect(keep.filter((t) => !t.completedAt && !t.skipped).every((t) => t.dueDate < '2026-01-12')).toBe(true);
+    // the old fresh-air task (planned 01-17) is dropped, a new one lands on 01-12
+    expect(keep.some((t) => t.title.startsWith('Introduce fresh air'))).toBe(false);
     expect(add.every((t) => t.dueDate >= '2026-01-12')).toBe(true);
     expect(add.find((t) => t.title.startsWith('Introduce fresh air'))!.dueDate).toBe('2026-01-12');
+    // missed colonization checks before the shift stay (they are still in the plan)
+    expect(keep.some((t) => t.dueDate === '2026-01-10' && !t.completedAt)).toBe(true);
+  });
+
+  it('is idempotent and adds overdue checks dated in the past', () => {
+    const base = generateSchedule(input()).tasks.map((t, i) => ({ ...t, id: `t${i}` }));
+    const fresh = generateSchedule(input({ today: '2026-01-22' })).tasks;
+    const r1 = regenerateTasks(base, fresh, '2026-01-22');
+    expect(r1.add.filter((t) => t.recurrenceGroup === 'col:overdue-check').map((t) => t.dueDate)).toEqual([
+      '2026-01-17', '2026-01-19', '2026-01-21',
+    ]);
+    const merged = [...r1.keep, ...r1.add.map((t, i) => ({ ...t, id: `n${i}` }))];
+    const r2 = regenerateTasks(merged, fresh, '2026-01-22');
+    expect(r2.add).toEqual([]);
+    expect(r2.keep).toHaveLength(merged.length);
   });
 });

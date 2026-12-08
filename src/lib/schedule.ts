@@ -217,19 +217,29 @@ export function scheduleProgress(phases: PhaseInstance[], today: DateStr): numbe
 
 // ---- Regeneration ---------------------------------------------------------------
 
+export const taskKey = (t: Pick<GeneratedTask, 'recurrenceGroup' | 'title' | 'dueDate'>) =>
+  `${t.recurrenceGroup}|${t.title}|${t.dueDate}`;
+
 /**
- * Replace a batch's future, untouched tasks with a fresh schedule from `fromDate`.
- * Completed and skipped tasks are never regenerated, and past tasks are kept as history.
+ * Reconcile a batch's stored tasks with a freshly generated schedule.
+ * - Completed and skipped tasks are never regenerated or removed.
+ * - Open tasks still in the plan are kept as-is (stable ids; missed ones show as overdue).
+ * - Open tasks the plan no longer contains (phases shifted) are dropped.
+ * - New plan tasks are added from `fromDate` on, plus any overdue milestone checks.
+ * Idempotent: running it twice with the same inputs changes nothing.
  */
 export function regenerateTasks<T extends GeneratedTask>(
   existing: T[],
   fresh: GeneratedTask[],
   fromDate: DateStr,
 ): { keep: T[]; add: GeneratedTask[] } {
-  const keep = existing.filter((t) => t.completedAt || t.skipped || t.dueDate < fromDate);
-  const done = new Set(keep.map((t) => `${t.recurrenceGroup}|${t.title}|${t.dueDate}`));
+  const freshKeys = new Set(fresh.map(taskKey));
+  const keep = existing.filter((t) => t.completedAt || t.skipped || freshKeys.has(taskKey(t)));
+  const have = new Set(existing.map(taskKey));
   const add = fresh.filter(
-    (t) => t.dueDate >= fromDate && !done.has(`${t.recurrenceGroup}|${t.title}|${t.dueDate}`),
+    (t) =>
+      !have.has(taskKey(t)) &&
+      (t.dueDate >= fromDate || !!t.recurrenceGroup?.endsWith(':overdue-check')),
   );
   return { keep, add };
 }

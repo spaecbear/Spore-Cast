@@ -1,7 +1,8 @@
-// Batch detail. Milestone 2 shows the phase plan and upcoming tasks;
-// checklists, milestones, observations and harvests arrive in milestones 3-4.
+// Batch detail: summary, checklist, phase plan.
+// Milestones, observations and harvests arrive in milestone 4.
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView } from 'react-native';
+import { BatchChecklist } from '../../src/components/BatchChecklist';
 import { ScreenBackground } from '../../src/components/Paper';
 import { SchedulePreview } from '../../src/components/SchedulePreview';
 import { Body, Card, EmptyState, Heading } from '../../src/components/ui';
@@ -17,7 +18,9 @@ export default function BatchDetailScreen() {
   if (!batch) return <EmptyState title="Batch not found" message="It may have been deleted." />;
 
   const species = state.species.find((s) => s.id === batch.speciesId);
-  const schedule = batchSchedule(state, batch, todayStr());
+  const today = todayStr();
+  const schedule = batchSchedule(state, batch, today);
+  const tasks = state.tasks.filter((t) => t.batchId === batch.id);
   const liters = Math.round(batch.containerVolumeL * 10) / 10;
 
   return (
@@ -31,6 +34,10 @@ export default function BatchDetailScreen() {
           </Body>
           <Body muted>Started {formatShort(batch.startDate)}</Body>
         </Card>
+        <Card>
+          <BatchChecklist tasks={tasks} today={today} />
+        </Card>
+        <Heading style={{ fontSize: 18, marginTop: 8 }}>Phase plan</Heading>
         <Card>
           <SchedulePreview schedule={schedule} />
         </Card>

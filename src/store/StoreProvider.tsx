@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppState as RNAppState } from 'react-native';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { syncAll } from './actions';
 import { parseState, type AppState } from './state';
 
 const STORAGE_KEY = 'spore-cast/state';
@@ -18,7 +20,7 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
-      .then((json) => setState(parseState(json)))
+      .then((json) => setState(syncAll(parseState(json))))
       .catch(() => setState(parseState(null)));
   }, []);
 
@@ -33,6 +35,14 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
       return next;
     });
   }, []);
+
+  // Dates move on while the app sits in the background: re-sync on resume.
+  useEffect(() => {
+    const sub = RNAppState.addEventListener('change', (st) => {
+      if (st === 'active') update(syncAll);
+    });
+    return () => sub.remove();
+  }, [update]);
 
   if (!state) return <>{fallback ?? null}</>;
   return <StoreContext.Provider value={{ state, update }}>{children}</StoreContext.Provider>;
