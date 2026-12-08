@@ -162,3 +162,11 @@ describe('reading and regenerating', () => {
     expect(r2.keep).toHaveLength(merged.length);
   });
 });
+
+describe('later evidence', () => {
+  it('does not hold colonization open once pins are logged', () => {
+    const { phases } = generateSchedule(input({ today: '2026-02-01', milestones: { first_pins: '2026-01-25' } }));
+    expect(phases[0]).toMatchObject({ overdue: false, end: '2026-01-17' });
+    expect(phases[1]).toMatchObject({ start: '2026-01-17', end: '2026-01-25' });
+  });
+});

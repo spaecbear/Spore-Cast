@@ -31,7 +31,14 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Spore-Cast uses your photos to attach pictures to grow notes.",
+          "cameraPermission": "Spore-Cast uses the camera to photograph your grows."
+        }
+      ]
     ],
     "scheme": "sporecast"
   }

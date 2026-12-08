@@ -1,7 +1,7 @@
 // Schedule generator: turns a species' phase definitions into concrete dated tasks.
 // Pure functions only; all inputs are explicit (including "today") so this is testable.
 import { addDays, daysBetween, maxDate, type DateStr } from './dates';
-import { MILESTONE_LABELS } from './labels';
+import { MILESTONE_LABELS, MILESTONE_ORDER } from './labels';
 import type { ContainerType, MilestoneType, PhaseDef, PhaseKind, Task, TaskDef } from './types';
 
 export interface ScheduleInput {
@@ -12,6 +12,8 @@ export interface ScheduleInput {
   startDate: DateStr;
   /** Logged milestone dates; a milestone ends the phase it triggers on that day. */
   milestones?: Partial<Record<MilestoneType, DateStr>>;
+  /** Actual harvest dates by flush number; a harvest ends that flush's fruiting phase. */
+  harvests?: Record<number, DateStr>;
   /** Needed for the "overdue milestone" rule. Defaults to startDate (pure planning). */
   today?: DateStr;
 }
@@ -116,6 +118,12 @@ export function generateSchedule(input: ScheduleInput): Schedule {
   const milestones = input.milestones ?? {};
   const today = input.today ?? startDate;
   const used = new Set<MilestoneType>();
+  // Later evidence (a later milestone or any harvest) means an unlogged earlier
+  // milestone did happen; don't hold its phase open as overdue.
+  const loggedIdx = (Object.keys(milestones) as MilestoneType[]).map((m) => MILESTONE_ORDER.indexOf(m));
+  const hasHarvest = Object.keys(input.harvests ?? {}).length > 0;
+  const progressedPast = (m: MilestoneType) =>
+    hasHarvest || loggedIdx.some((i) => i > MILESTONE_ORDER.indexOf(m));
 
   const phases: PhaseInstance[] = [];
   const tasks: GeneratedTask[] = [];
@@ -129,13 +137,16 @@ export function generateSchedule(input: ScheduleInput): Schedule {
     let end = expectedEnd;
     let overdue = false;
 
-    if (def.endsOn.type === 'milestone') {
+    const harvested = def.kind === 'fruiting' ? input.harvests?.[flush ?? 1] : undefined;
+    if (harvested) end = addDays(maxDate(harvested, start), 1); // rest starts the day after
+
+    if (!harvested && def.endsOn.type === 'milestone') {
       const m = def.endsOn.milestone;
       const logged = !used.has(m) ? milestones[m] : undefined;
       if (logged) {
         used.add(m);
         end = maxDate(logged, start);
-      } else if (expectedEnd <= today) {
+      } else if (expectedEnd <= today && !progressedPast(m)) {
         // Milestone hasn't happened yet: hold the phase open and keep checking
         // every 2 days instead of moving on.
         overdue = true;

@@ -1,7 +1,17 @@
 // Pure state transitions. Screens call these through useStore().update(...).
 import { todayStr } from '../lib/dates';
 import { generateSchedule, regenerateTasks, type Schedule } from '../lib/schedule';
-import type { Batch, ContainerType, MilestoneType, Species, Substrate, Task } from '../lib/types';
+import type {
+  Batch,
+  ContainerType,
+  EndReason,
+  Harvest,
+  MilestoneType,
+  Observation,
+  Species,
+  Substrate,
+  Task,
+} from '../lib/types';
 import { newId, type AppState } from './state';
 
 export interface NewBatchInput {
@@ -57,6 +67,14 @@ export function milestoneDates(s: AppState, batchId: string): Partial<Record<Mil
   return out;
 }
 
+/** Earliest recorded harvest date per flush. */
+export function harvestDates(s: AppState, batchId: string): Record<number, string> {
+  const out: Record<number, string> = {};
+  for (const h of s.harvests)
+    if (h.batchId === batchId && (!out[h.flushNumber] || h.date < out[h.flushNumber])) out[h.flushNumber] = h.date;
+  return out;
+}
+
 /** The batch's schedule as it stands today, given logged milestones. */
 export function batchSchedule(s: AppState, b: Batch, today = todayStr()): Schedule {
   return generateSchedule({
@@ -66,6 +84,7 @@ export function batchSchedule(s: AppState, b: Batch, today = todayStr()): Schedu
     containerVolumeL: b.containerVolumeL,
     startDate: b.startDate,
     milestones: milestoneDates(s, b.id),
+    harvests: harvestDates(s, b.id),
     today: today < b.startDate ? b.startDate : today,
   });
 }
@@ -176,3 +195,108 @@ export function todayGroups(s: AppState, today = todayStr()): TodayGroup[] {
     .filter((g) => g.tasks.length > 0);
 }
 
+
+// ---- Milestones -----------------------------------------------------------------
+
+/** Log (or re-date) a milestone, then regenerate the batch's future tasks to match. */
+export function logMilestone(
+  s: AppState,
+  batchId: string,
+  type: MilestoneType,
+  date: string,
+  note = '',
+  today = todayStr(),
+): AppState {
+  const existing = s.milestones.find((m) => m.batchId === batchId && m.type === type);
+  const milestones = existing
+    ? s.milestones.map((m) => (m === existing ? { ...m, date, note: note || m.note } : m))
+    : [...s.milestones, { id: newId('m'), batchId, type, date, note }];
+  return syncBatch({ ...s, milestones }, batchId, today);
+}
+
+export function removeMilestone(s: AppState, batchId: string, type: MilestoneType, today = todayStr()): AppState {
+  return syncBatch(
+    { ...s, milestones: s.milestones.filter((m) => !(m.batchId === batchId && m.type === type)) },
+    batchId,
+    today,
+  );
+}
+
+// ---- Observations ------------------------------------------------------------------
+
+export function addObservation(s: AppState, o: Omit<Observation, 'id'>): AppState {
+  return { ...s, observations: [...s.observations, { ...o, id: newId('o') }] };
+}
+
+export function deleteObservation(s: AppState, id: string): AppState {
+  return { ...s, observations: s.observations.filter((o) => o.id !== id) };
+}
+
+// ---- Harvests -----------------------------------------------------------------------
+
+export function nextFlushNumber(s: AppState, batchId: string): number {
+  const nums = s.harvests.filter((h) => h.batchId === batchId).map((h) => h.flushNumber);
+  return nums.length ? Math.max(...nums) + 1 : 1;
+}
+
+/**
+ * Record a flush's fresh weight. The first harvest also logs "First harvest",
+ * and flush 2 logs "Second flush", if those milestones aren't logged yet.
+ */
+export function addHarvest(s: AppState, h: Omit<Harvest, 'id'>, today = todayStr()): AppState {
+  let next: AppState = { ...s, harvests: [...s.harvests, { ...h, id: newId('h') }] };
+  const has = (t: MilestoneType) => next.milestones.some((m) => m.batchId === h.batchId && m.type === t);
+  if (h.flushNumber === 1 && !has('first_harvest')) next = logMilestone(next, h.batchId, 'first_harvest', h.date, '', today);
+  if (h.flushNumber === 2 && !has('second_flush')) next = logMilestone(next, h.batchId, 'second_flush', h.date, '', today);
+  return syncBatch(next, h.batchId, today);
+}
+
+export function deleteHarvest(s: AppState, id: string, today = todayStr()): AppState {
+  const h = s.harvests.find((x) => x.id === id);
+  const next = { ...s, harvests: s.harvests.filter((x) => x.id !== id) };
+  return h ? syncBatch(next, h.batchId, today) : next;
+}
+
+// ---- Ending a batch ------------------------------------------------------------------
+
+/** End a batch: record the reason and "Batch ended", drop its open tasks (done ones stay). */
+export function endBatch(s: AppState, batchId: string, reason: EndReason, date: string): AppState {
+  const withMilestone = {
+    ...s,
+    milestones: [
+      ...s.milestones.filter((m) => !(m.batchId === batchId && m.type === 'batch_ended')),
+      { id: newId('m'), batchId, type: 'batch_ended' as const, date, note: '' },
+    ],
+  };
+  return {
+    ...withMilestone,
+    batches: s.batches.map((b) => (b.id === batchId ? { ...b, status: 'ended', endReason: reason } : b)),
+    tasks: s.tasks.filter((t) => t.batchId !== batchId || !isOpen(t)),
+  };
+}
+
+/** Undo an accidental end. Open tasks are regenerated from today. */
+export function reopenBatch(s: AppState, batchId: string, today = todayStr()): AppState {
+  const reopened: AppState = {
+    ...s,
+    batches: s.batches.map((b) => (b.id === batchId ? { ...b, status: 'active', endReason: null } : b)),
+    milestones: s.milestones.filter((m) => !(m.batchId === batchId && m.type === 'batch_ended')),
+  };
+  return syncBatch(reopened, batchId, today);
+}
+
+export function deleteBatch(s: AppState, batchId: string): AppState {
+  const keep = <T extends { batchId: string }>(xs: T[]) => xs.filter((x) => x.batchId !== batchId);
+  return {
+    ...s,
+    batches: s.batches.filter((b) => b.id !== batchId),
+    tasks: keep(s.tasks),
+    milestones: keep(s.milestones),
+    observations: keep(s.observations),
+    harvests: keep(s.harvests),
+  };
+}
+
+export function updateBatch(s: AppState, batchId: string, patch: Partial<Pick<Batch, 'name' | 'notes' | 'dryWeightG'>>): AppState {
+  return { ...s, batches: s.batches.map((b) => (b.id === batchId ? { ...b, ...patch } : b)) };
+}
