@@ -1,0 +1,167 @@
+[
+  {
+    "id": "blue_oyster",
+    "name": "Blue oyster",
+    "category": "indoor",
+    "defaultSubstrate": "straw",
+    "maxFlushes": 3,
+    "notes": "High humidity, heavy fresh air, cool (55 to 70°F). Straw or coco/verm.",
+    "isCustom": false,
+    "phases": [
+      { "id": "col", "name": "Colonization", "kind": "colonization", "minDays": 10, "maxDays": 21, "scalesWithVolume": true,
+        "endsOn": { "type": "milestone", "milestone": "fully_colonized" },
+        "tasks": [ { "id": "col-check", "title": "Check colonization (keep dark, no misting)", "type": "recurring", "everyNDays": 3 } ] },
+      { "id": "init", "name": "Fruiting initiation", "kind": "initiation", "minDays": 3, "maxDays": 7,
+        "endsOn": { "type": "milestone", "milestone": "first_pins" },
+        "tasks": [
+          { "id": "init-fae", "title": "Introduce fresh air, light and humidity", "type": "once", "dayOffset": 0, "remind": true },
+          { "id": "init-mist", "title": "Mist walls", "type": "recurring", "everyNDays": 1, "scaling": "misting" },
+          { "id": "init-fan", "title": "Fan", "type": "recurring", "everyNDays": 1, "timesPerDay": 2 } ] },
+      { "id": "fruit", "name": "Fruiting", "kind": "fruiting", "minDays": 5, "maxDays": 7,
+        "endsOn": { "type": "fixed" },
+        "tasks": [
+          { "id": "fruit-mist", "title": "Mist walls", "type": "recurring", "everyNDays": 1, "scaling": "misting" },
+          { "id": "fruit-fan", "title": "Fan", "type": "recurring", "everyNDays": 1, "timesPerDay": 2 },
+          { "id": "fruit-harvest", "title": "Harvest before caps flatten", "type": "once", "dayOffset": -1, "remind": true } ] },
+      { "id": "rest", "name": "Rest and rehydrate", "kind": "rest", "minDays": 7, "maxDays": 10,
+        "endsOn": { "type": "fixed" },
+        "tasks": [ { "id": "rest-soak", "title": "Soak or dunk block", "type": "once", "dayOffset": 1 } ] }
+    ]
+  },
+  {
+    "id": "pink_oyster",
+    "name": "Pink oyster",
+    "category": "indoor",
+    "defaultSubstrate": "straw",
+    "maxFlushes": 2,
+    "notes": "High humidity, warm (70 to 85°F). Straw or coco/verm.",
+    "isCustom": false,
+    "phases": [
+      { "id": "col", "name": "Colonization", "kind": "colonization", "minDays": 10, "maxDays": 14, "scalesWithVolume": true,
+        "endsOn": { "type": "milestone", "milestone": "fully_colonized" },
+        "tasks": [ { "id": "col-check", "title": "Check colonization (keep dark, no misting)", "type": "recurring", "everyNDays": 3 } ] },
+      { "id": "init", "name": "Fruiting initiation", "kind": "initiation", "minDays": 3, "maxDays": 5,
+        "endsOn": { "type": "milestone", "milestone": "first_pins" },
+        "tasks": [
+          { "id": "init-fae", "title": "Introduce fresh air, light and humidity", "type": "once", "dayOffset": 0, "remind": true },
+          { "id": "init-mist", "title": "Mist walls", "type": "recurring", "everyNDays": 1, "scaling": "misting" },
+          { "id": "init-fan", "title": "Fan", "type": "recurring", "everyNDays": 1, "timesPerDay": 2 } ] },
+      { "id": "fruit", "name": "Fruiting", "kind": "fruiting", "minDays": 4, "maxDays": 6,
+        "endsOn": { "type": "fixed" },
+        "tasks": [
+          { "id": "fruit-mist", "title": "Mist walls", "type": "recurring", "everyNDays": 1, "scaling": "misting" },
+          { "id": "fruit-fan", "title": "Fan", "type": "recurring", "everyNDays": 1, "timesPerDay": 2 },
+          { "id": "fruit-harvest", "title": "Harvest", "type": "once", "dayOffset": -1, "remind": true } ] },
+      { "id": "rest", "name": "Rest and rehydrate", "kind": "rest", "minDays": 7, "maxDays": 10,
+        "endsOn": { "type": "fixed" },
+        "tasks": [ { "id": "rest-soak", "title": "Soak or dunk block", "type": "once", "dayOffset": 1 } ] }
+    ]
+  },
+  {
+    "id": "golden_oyster",
+    "name": "Golden oyster",
+    "category": "indoor",
+    "defaultSubstrate": "straw",
+    "maxFlushes": 3,
+    "notes": "High humidity, warm (65 to 85°F). Straw or hardwood.",
+    "isCustom": false,
+    "phases": [
+      { "id": "col", "name": "Colonization", "kind": "colonization", "minDays": 10, "maxDays": 18, "scalesWithVolume": true,
+        "endsOn": { "type": "milestone", "milestone": "fully_colonized" },
+        "tasks": [ { "id": "col-check", "title": "Check colonization (keep dark, no misting)", "type": "recurring", "everyNDays": 3 } ] },
+      { "id": "init", "name": "Fruiting initiation", "kind": "initiation", "minDays": 3, "maxDays": 6,
+        "endsOn": { "type": "milestone", "milestone": "first_pins" },
+        "tasks": [
+          { "id": "init-fae", "title": "Introduce fresh air, light and humidity", "type": "once", "dayOffset": 0, "remind": true },
+          { "id": "init-mist", "title": "Mist walls", "type": "recurring", "everyNDays": 1, "scaling": "misting" },
+          { "id": "init-fan", "title": "Fan", "type": "recurring", "everyNDays": 1, "timesPerDay": 2 } ] },
+      { "id": "fruit", "name": "Fruiting", "kind": "fruiting", "minDays": 5, "maxDays": 7,
+        "endsOn": { "type": "fixed" },
+        "tasks": [
+          { "id": "fruit-mist", "title": "Mist walls", "type": "recurring", "everyNDays": 1, "scaling": "misting" },
+          { "id": "fruit-fan", "title": "Fan", "type": "recurring", "everyNDays": 1, "timesPerDay": 2 },
+          { "id": "fruit-harvest", "title": "Harvest", "type": "once", "dayOffset": -1, "remind": true } ] },
+      { "id": "rest", "name": "Rest and rehydrate", "kind": "rest", "minDays": 7, "maxDays": 10,
+        "endsOn": { "type": "fixed" },
+        "tasks": [ { "id": "rest-soak", "title": "Soak or dunk block", "type": "once", "dayOffset": 1 } ] }
+    ]
+  },
+  {
+    "id": "lions_mane",
+    "name": "Lion's mane",
+    "category": "indoor",
+    "defaultSubstrate": "hardwood_sawdust",
+    "maxFlushes": 2,
+    "notes": "High humidity, moderate air. Avoid misting directly on the fruit.",
+    "isCustom": false,
+    "phases": [
+      { "id": "col", "name": "Colonization", "kind": "colonization", "minDays": 14, "maxDays": 28, "scalesWithVolume": true,
+        "endsOn": { "type": "milestone", "milestone": "fully_colonized" },
+        "tasks": [ { "id": "col-check", "title": "Check colonization (keep dark, no misting)", "type": "recurring", "everyNDays": 3 } ] },
+      { "id": "init", "name": "Fruiting initiation", "kind": "initiation", "minDays": 4, "maxDays": 7,
+        "endsOn": { "type": "milestone", "milestone": "first_pins" },
+        "tasks": [
+          { "id": "init-fae", "title": "Cut an X in the bag, add light and humidity", "type": "once", "dayOffset": 0, "remind": true },
+          { "id": "init-mist", "title": "Mist around (not on) the fruit", "type": "recurring", "everyNDays": 1, "scaling": "misting" } ] },
+      { "id": "fruit", "name": "Fruiting", "kind": "fruiting", "minDays": 10, "maxDays": 14,
+        "endsOn": { "type": "fixed" },
+        "tasks": [
+          { "id": "fruit-mist", "title": "Mist around (not on) the fruit", "type": "recurring", "everyNDays": 1, "scaling": "misting" },
+          { "id": "fruit-fan", "title": "Fan gently", "type": "recurring", "everyNDays": 1, "timesPerDay": 1 },
+          { "id": "fruit-harvest", "title": "Harvest before spines yellow", "type": "once", "dayOffset": -1, "remind": true } ] },
+      { "id": "rest", "name": "Rest and rehydrate", "kind": "rest", "minDays": 10, "maxDays": 14,
+        "endsOn": { "type": "fixed" },
+        "tasks": [ { "id": "rest-mist", "title": "Light mist at cut site", "type": "recurring", "everyNDays": 2 } ] }
+    ]
+  },
+  {
+    "id": "shiitake",
+    "name": "Shiitake",
+    "category": "indoor",
+    "defaultSubstrate": "supplemented_hardwood",
+    "maxFlushes": 3,
+    "notes": "Colonization includes browning. Cold shock soak to initiate.",
+    "isCustom": false,
+    "phases": [
+      { "id": "col", "name": "Colonization and browning", "kind": "colonization", "minDays": 60, "maxDays": 90, "scalesWithVolume": true,
+        "endsOn": { "type": "milestone", "milestone": "fully_colonized" },
+        "tasks": [ { "id": "col-check", "title": "Check colonization and browning", "type": "recurring", "everyNDays": 3 } ] },
+      { "id": "init", "name": "Cold shock", "kind": "initiation", "minDays": 3, "maxDays": 7,
+        "endsOn": { "type": "milestone", "milestone": "first_pins" },
+        "tasks": [
+          { "id": "init-soak", "title": "Cold shock soak (12 to 24 h)", "type": "once", "dayOffset": 0, "remind": true },
+          { "id": "init-fae", "title": "Move to fruiting chamber", "type": "once", "dayOffset": 1 },
+          { "id": "init-mist", "title": "Mist", "type": "recurring", "everyNDays": 1, "scaling": "misting" } ] },
+      { "id": "fruit", "name": "Fruiting", "kind": "fruiting", "minDays": 7, "maxDays": 10,
+        "endsOn": { "type": "fixed" },
+        "tasks": [
+          { "id": "fruit-mist", "title": "Mist", "type": "recurring", "everyNDays": 1, "scaling": "misting" },
+          { "id": "fruit-fan", "title": "Fan", "type": "recurring", "everyNDays": 1, "timesPerDay": 2 },
+          { "id": "fruit-harvest", "title": "Harvest before gills tear", "type": "once", "dayOffset": -1, "remind": true } ] },
+      { "id": "rest", "name": "Rest and rehydrate", "kind": "rest", "minDays": 14, "maxDays": 21,
+        "endsOn": { "type": "fixed" },
+        "tasks": [ { "id": "rest-soak", "title": "Cold soak block to rehydrate", "type": "once", "dayOffset": -1, "remind": true } ] }
+    ]
+  },
+  {
+    "id": "wine_cap",
+    "name": "Wine cap (outdoor)",
+    "category": "outdoor",
+    "defaultSubstrate": "wood_chips",
+    "maxFlushes": null,
+    "notes": "Keep the bed moist, partial shade. Fruiting is seasonal.",
+    "isCustom": false,
+    "phases": [
+      { "id": "col", "name": "Colonization", "kind": "colonization", "minDays": 60, "maxDays": 120, "scalesWithVolume": true,
+        "endsOn": { "type": "milestone", "milestone": "fully_colonized" },
+        "tasks": [
+          { "id": "col-water", "title": "Water bed", "type": "recurring", "everyNDays": 1, "scaling": "misting" },
+          { "id": "col-check", "title": "Check bed for mycelium", "type": "recurring", "everyNDays": 7 } ] },
+      { "id": "fruit", "name": "Fruiting (seasonal)", "kind": "fruiting", "minDays": 14, "maxDays": 28,
+        "endsOn": { "type": "fixed" },
+        "tasks": [
+          { "id": "fruit-water", "title": "Water bed", "type": "recurring", "everyNDays": 1, "scaling": "misting" },
+          { "id": "fruit-scout", "title": "Scout for buttons, harvest young", "type": "recurring", "everyNDays": 1, "remind": true } ] }
+    ]
+  }
+]
