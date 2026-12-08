@@ -1,4 +1,5 @@
-import { ImageBackground, StyleSheet, View, type ViewProps } from 'react-native';
+import { Asset } from 'expo-asset';
+import { ImageBackground, Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from '../theme';
 
@@ -9,12 +10,23 @@ export function ScreenBackground({ children, style, ...rest }: ViewProps) {
   const { colors } = useTheme();
   return (
     <View style={[{ flex: 1, backgroundColor: colors.background }, style]} {...rest}>
-      <ImageBackground
-        source={grain}
-        resizeMode="repeat"
-        style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}
-        imageStyle={{ opacity: 0.05 }}
-      />
+      {Platform.OS === 'web' ? (
+        // react-native-web doesn't tile resizeMode="repeat"; use a CSS background instead.
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { pointerEvents: 'none', opacity: 0.05 },
+            { backgroundImage: `url(${Asset.fromModule(grain).uri})`, backgroundRepeat: 'repeat' } as object,
+          ]}
+        />
+      ) : (
+        <ImageBackground
+          source={grain}
+          resizeMode="repeat"
+          style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}
+          imageStyle={{ opacity: 0.05 }}
+        />
+      )}
       {children}
     </View>
   );

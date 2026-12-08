@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Appearance, AppState as RNAppState, Platform } from 'react-native';
+import { notify } from '../components/confirm';
 import { ThemeModeContext } from '../theme';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { syncAll } from './actions';
@@ -31,7 +32,13 @@ export function StoreProvider({ children, fallback }: { children: ReactNode; fal
       const next = fn(prev);
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
-        AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+        AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch((e) => {
+          // Most likely browser storage is full (photos on the web build). Don't fail silently.
+          notify(
+            "Couldn't save",
+            `Your last change may not be kept. ${Platform.OS === 'web' ? 'Browser storage may be full: export your history, then delete old photos. ' : ''}(${e?.message ?? e})`,
+          );
+        });
       }, 150);
       return next;
     });

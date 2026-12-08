@@ -40,6 +40,7 @@ export function selectHistory(state: AppState): HistorySelection {
   const ids = new Set(batches.map((b) => b.id));
   const mine = <T extends { batchId: string }>(xs: T[]) => xs.filter((x) => ids.has(x.batchId));
   const observations = mine(state.observations);
+  // data: URLs (web build) are already inside the observation; only files need embedding
   const speciesIds = new Set(batches.map((b) => b.speciesId));
   return {
     batches,
@@ -48,7 +49,7 @@ export function selectHistory(state: AppState): HistorySelection {
     observations,
     harvests: mine(state.harvests),
     species: state.species.filter((s) => speciesIds.has(s.id)),
-    photoUris: observations.map((o) => o.photoUri).filter((u): u is string => !!u),
+    photoUris: observations.map((o) => o.photoUri).filter((u): u is string => !!u && !u.startsWith('data:')),
   };
 }
 
@@ -96,7 +97,7 @@ export function mergeHistory(state: AppState, file: HistoryFile, photoMap: Recor
 
   const observations = mine(file.observations).map((o) => ({
     ...o,
-    photoUri: o.photoUri ? photoMap[o.photoUri] ?? null : null,
+    photoUri: !o.photoUri ? null : o.photoUri.startsWith('data:') ? o.photoUri : photoMap[o.photoUri] ?? null,
   }));
 
   return {

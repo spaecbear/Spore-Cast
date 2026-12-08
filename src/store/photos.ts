@@ -16,11 +16,36 @@ export async function pickPhoto(source: 'camera' | 'library'): Promise<string | 
   const res =
     source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   if (res.canceled || !res.assets[0]) return null;
+  if (Platform.OS === 'web') return compressForWeb(res.assets[0].uri);
   return persist(res.assets[0].uri);
 }
 
+/** Web build max photo edge. Small JPEGs (~60-120 KB) keep browser storage from filling up. */
+const WEB_MAX_EDGE = 1024;
+
+/**
+ * The web build has no file system and picked images are temporary blob URLs,
+ * so photos are shrunk and stored inline as data URLs with the rest of the state.
+ */
+function compressForWeb(uri: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new window.Image();
+    img.onload = () => {
+      const scale = Math.min(1, WEB_MAX_EDGE / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return reject(new Error('Canvas unavailable'));
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.6));
+    };
+    img.onerror = () => reject(new Error('Could not read that image'));
+    img.src = uri;
+  });
+}
+
 function persist(uri: string): string {
-  if (Platform.OS === 'web') return uri; // no persistent file system on web
   const dir = photoDir();
   if (!dir.exists) dir.create({ intermediates: true });
   const src = new File(uri);
@@ -30,7 +55,7 @@ function persist(uri: string): string {
 }
 
 export function deletePhoto(uri: string | null) {
-  if (!uri || Platform.OS === 'web') return;
+  if (!uri || Platform.OS === 'web' || uri.startsWith('data:')) return;
   try {
     const f = new File(uri);
     if (f.exists) f.delete();

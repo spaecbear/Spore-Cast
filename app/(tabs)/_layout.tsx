@@ -1,5 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNotifications } from '../../src/notifications/useNotifications';
 import { useTheme } from '../../src/theme';
 
@@ -11,16 +13,19 @@ const icon = (name: IconName) => ({ color, size }: { color: string; size: number
 export default function TabsLayout() {
   const { colors, fonts } = useTheme();
   useNotifications();
+  const insets = useSafeAreaInsets();
+  // Web: the default 49px bar squeezes labels; also leave room for the iPhone home indicator.
+  const webBar = Platform.OS === 'web' ? { height: 58 + insets.bottom, paddingTop: 4 } : null;
   return (
     <Tabs
       screenOptions={{
         headerStyle: { backgroundColor: colors.background },
         headerTitleStyle: { fontFamily: fonts.heading, color: colors.ink, fontSize: 22 },
         headerShadowVisible: false,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.spore },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.spore, ...webBar },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.inkMuted,
-        tabBarLabelStyle: { fontFamily: fonts.bodyMedium },
+        tabBarLabelStyle: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 14 },
         sceneStyle: { backgroundColor: colors.background },
       }}
     >

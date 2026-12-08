@@ -62,3 +62,14 @@ describe('history transfer', () => {
     expect(() => parseHistoryFile('{"app":"spore-cast","kind":"history","batches":{}}')).toThrow('damaged (batches)');
   });
 });
+
+describe('web photos (data URLs)', () => {
+  it('travel inside the observation without embedding or remapping', () => {
+    let s = oldPhone();
+    s = { ...s, observations: s.observations.map((o) => ({ ...o, photoUri: 'data:image/jpeg;base64,QUJD' })) };
+    const sel = selectHistory(s);
+    expect(sel.photoUris).toEqual([]);
+    const r = mergeHistory(initialState(), parseHistoryFile(toHistoryFile(sel, {})));
+    expect(r.state.observations[0].photoUri).toBe('data:image/jpeg;base64,QUJD');
+  });
+});
