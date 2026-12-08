@@ -39,11 +39,18 @@ describe('container scaling', () => {
 
   it('scales misting by container and swaps to watering outdoors', () => {
     const mist = blue.phases[2].tasks.find((t) => t.scaling === 'misting')!;
-    expect(resolveTask(mist, 'monotub').title).toBe('Mist walls');
-    expect(resolveTask(mist, 'grow_bag').title).toBe('Mist walls 2x/day');
-    expect(resolveTask(mist, 'shoebox').title).toBe('Mist walls 2x/day');
-    expect(resolveTask(mist, 'jar').title).toBe('Mist walls 3x/day');
-    expect(resolveTask(mist, 'outdoor_bed')).toEqual({ title: 'Water bed (skip if it rained)', everyNDays: 2 });
+    expect(resolveTask(mist, 'monotub')).toMatchObject({ title: 'Mist walls', timesPerDay: 1 });
+    expect(resolveTask(mist, 'grow_bag').timesPerDay).toBe(2);
+    expect(resolveTask(mist, 'shoebox').timesPerDay).toBe(2);
+    expect(resolveTask(mist, 'jar').timesPerDay).toBe(3);
+    expect(resolveTask(mist, 'outdoor_bed')).toEqual({ title: 'Water bed (skip if it rained)', everyNDays: 2, timesPerDay: 1 });
+  });
+
+  it('splits N-times-a-day tasks into separate checkable tasks', () => {
+    const sched = generateSchedule(input({ containerType: 'jar', containerVolumeL: 1 }));
+    const fruiting = sched.phases.find((p) => p.kind === 'fruiting')!;
+    const mists = sched.tasks.filter((t) => t.dueDate === fruiting.start && t.title.startsWith('Mist walls'));
+    expect(mists.map((t) => t.title)).toEqual(['Mist walls (1 of 3)', 'Mist walls (2 of 3)', 'Mist walls (3 of 3)']);
   });
 });
 

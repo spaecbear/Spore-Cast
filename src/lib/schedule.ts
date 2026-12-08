@@ -70,20 +70,24 @@ export const OUTDOOR_WATER_EVERY_N_DAYS = 2;
 interface ResolvedTask {
   title: string;
   everyNDays: number;
+  /** Recurring tasks done N times a day become N separate checkable tasks. */
+  timesPerDay: number;
 }
+
+/** Title of the i-th (1-based) occurrence on a day, e.g. "Mist walls (2 of 3)". */
+export const occurrenceTitle = (title: string, i: number, times: number) => (times > 1 ? `${title} (${i} of ${times})` : title);
 
 export function resolveTask(t: TaskDef, container: ContainerType): ResolvedTask {
   let every = Math.max(1, t.everyNDays ?? 1);
   let times = Math.max(1, t.timesPerDay ?? 1);
-  let title = t.title;
+  const title = t.title;
   if (t.scaling === 'misting') {
     if (container === 'outdoor_bed') {
-      return { title: 'Water bed (skip if it rained)', everyNDays: OUTDOOR_WATER_EVERY_N_DAYS };
+      return { title: 'Water bed (skip if it rained)', everyNDays: OUTDOOR_WATER_EVERY_N_DAYS, timesPerDay: 1 };
     }
     times = MISTING_PER_DAY[container];
   }
-  if (t.type === 'recurring' && times > 1) title = `${title} ${times}x/day`;
-  return { title, everyNDays: every };
+  return { title, everyNDays: every, timesPerDay: t.type === 'recurring' ? times : 1 };
 }
 
 // ---- Phase expansion -----------------------------------------------------------
@@ -187,7 +191,7 @@ function phaseTasks(
   if (len <= 0) return [];
   const out: GeneratedTask[] = [];
   for (const t of def.tasks) {
-    const { title, everyNDays } = resolveTask(t, container);
+    const { title, everyNDays, timesPerDay } = resolveTask(t, container);
     const base = {
       phase: name,
       title,
@@ -197,7 +201,9 @@ function phaseTasks(
       remind: !!t.remind,
     };
     if (t.type === 'recurring') {
-      for (let d = 0; d < len; d += everyNDays) out.push({ ...base, dueDate: addDays(start, d) });
+      for (let d = 0; d < len; d += everyNDays)
+        for (let i = 1; i <= timesPerDay; i++)
+          out.push({ ...base, title: occurrenceTitle(title, i, timesPerDay), dueDate: addDays(start, d) });
     } else {
       const off = t.dayOffset ?? 0;
       const day = Math.min(len - 1, Math.max(0, off >= 0 ? off : len + off));
