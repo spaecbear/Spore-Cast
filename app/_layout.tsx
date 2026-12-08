@@ -2,10 +2,9 @@ import { Fraunces_400Regular, Fraunces_600SemiBold } from '@expo-google-fonts/fr
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
-import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
-import { DB_NAME, migrateDb } from '../src/db';
+import { StoreProvider } from '../src/store/StoreProvider';
 import { useTheme } from '../src/theme';
 
 export default function RootLayout() {
@@ -21,7 +20,7 @@ export default function RootLayout() {
   if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
 
   return (
-    <SQLiteProvider databaseName={DB_NAME} onInit={migrateDb}>
+    <StoreProvider fallback={<View style={{ flex: 1, backgroundColor: colors.background }} />}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -34,6 +33,6 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
-    </SQLiteProvider>
+    </StoreProvider>
   );
 }

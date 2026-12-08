@@ -1,20 +1,10 @@
-import { useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { ScreenBackground } from '../../src/components/Paper';
 import { Body, Card, Heading } from '../../src/components/ui';
-import { listSpecies } from '../../src/db/species';
-import type { Species } from '../../src/lib/types';
+import { useStore } from '../../src/store/StoreProvider';
 
 export default function SettingsScreen() {
-  const db = useSQLiteContext();
-  const [species, setSpecies] = useState<Species[]>([]);
-  useFocusEffect(
-    useCallback(() => {
-      listSpecies(db).then(setSpecies);
-    }, [db]),
-  );
+  const { species } = useStore().state;
   return (
     <ScreenBackground>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
