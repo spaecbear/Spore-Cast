@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { ChipRow } from '../../src/components/Chips';
+import { NotificationStatus } from '../../src/components/NotificationStatus';
 import { confirmDestructive, notify } from '../../src/components/confirm';
 import { useHistoryTransfer } from '../../src/components/useHistoryTransfer';
 import { ScreenBackground } from '../../src/components/Paper';
@@ -84,7 +85,8 @@ export default function SettingsScreen() {
               <TimeButton value={settings.reminderTime} onPress={() => setPicking('reminderTime')} />
             </Row>
           )}
-          {Platform.OS === 'web' && <Body muted style={{ fontSize: 12 }}>Notifications only work in the phone app.</Body>}
+          <Divider />
+          <NotificationStatus />
         </Card>
 
         <Heading style={{ fontSize: 20, marginTop: 8 }}>Appearance</Heading>

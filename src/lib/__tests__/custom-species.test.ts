@@ -57,7 +57,7 @@ describe('custom species', () => {
     const r = createBatch(s, { name: '', species: s.species[0], containerType: 'jar', containerVolumeL: 1, substrate: 'grain', startDate: START }, START);
     expect(deleteSpecies(r.state, s.species[0].id)).toBe(r.state);
     s = deleteBatch(r.state, r.batch.id);
-    expect(deleteSpecies(s, s.species[0].id).species).toHaveLength(5);
+    expect(deleteSpecies(s, s.species[0].id).species).toHaveLength(s.species.length - 1);
   });
 });
 

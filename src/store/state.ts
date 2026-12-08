@@ -23,19 +23,36 @@ export interface AppState {
   observations: Observation[];
   harvests: Harvest[];
   settings: Settings;
+  /** Built-in preset ids this install has already received (so deleted ones stay deleted). */
+  seededPresets: string[];
 }
+
+/** The presets shipped before seededPresets existed; older saves are assumed to have these. */
+const ORIGINAL_PRESETS = ['blue_oyster', 'pink_oyster', 'golden_oyster', 'lions_mane', 'shiitake', 'wine_cap'];
+
+const allPresets = () => structuredCloneJson(presets as unknown as Species[]);
 
 /** Fresh state for first launch: presets copied in so they can be edited. */
 export function initialState(): AppState {
   return {
     version: STATE_VERSION,
-    species: structuredCloneJson(presets as unknown as Species[]),
+    species: allPresets(),
     batches: [],
     tasks: [],
     milestones: [],
     observations: [],
     harvests: [],
     settings: { ...DEFAULT_SETTINGS },
+    seededPresets: allPresets().map((p) => p.id),
+  };
+}
+
+/** Add presets shipped in an app update that this install hasn't received yet. */
+function addNewPresets(species: Species[], seeded: string[]): { species: Species[]; seededPresets: string[] } {
+  const fresh = allPresets().filter((p) => !seeded.includes(p.id) && !species.some((s) => s.id === p.id));
+  return {
+    species: [...species, ...fresh],
+    seededPresets: [...new Set([...seeded, ...allPresets().map((p) => p.id)])],
   };
 }
 
@@ -44,9 +61,12 @@ export function parseState(json: string | null): AppState {
   if (!json) return initialState();
   const raw = JSON.parse(json) as Partial<AppState>;
   const base = initialState();
+  const presetsUpdate = raw.species?.length
+    ? addNewPresets(raw.species, raw.seededPresets ?? ORIGINAL_PRESETS)
+    : { species: base.species, seededPresets: base.seededPresets };
   return {
     version: STATE_VERSION,
-    species: raw.species?.length ? raw.species : base.species,
+    ...presetsUpdate,
     batches: raw.batches ?? [],
     tasks: raw.tasks ?? [],
     milestones: raw.milestones ?? [],

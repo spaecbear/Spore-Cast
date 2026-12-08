@@ -64,3 +64,32 @@ async function doReschedule(state: AppState) {
     });
   }
 }
+
+export type PermissionState = 'granted' | 'denied' | 'undetermined' | 'unsupported';
+
+export async function getPermissionState(): Promise<PermissionState> {
+  if (Platform.OS === 'web') return 'unsupported';
+  const p = await Notifications.getPermissionsAsync();
+  if (p.granted) return 'granted';
+  return p.canAskAgain ? 'undetermined' : 'denied';
+}
+
+/** Fire a sample reminder a few seconds from now (asks for permission first if needed). */
+export async function sendTestNotification(delaySeconds = 5): Promise<PermissionState> {
+  if (Platform.OS === 'web') return 'unsupported';
+  if (!(await ensurePermission())) return getPermissionState();
+  await setup();
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'Spore-Cast test',
+      body: 'Reminders are working. Tap to open Today.',
+      data: { kind: 'test', url: '/' },
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: delaySeconds,
+      channelId: CHANNEL_ID,
+    },
+  });
+  return 'granted';
+}

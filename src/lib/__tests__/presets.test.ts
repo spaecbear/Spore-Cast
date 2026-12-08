@@ -4,9 +4,9 @@ import type { Species } from '../types';
 const list = presets as unknown as Species[];
 
 describe('species presets', () => {
-  it('ships the six v1 species', () => {
+  it('ships the built-in species', () => {
     expect(list.map((s) => s.id)).toEqual([
-      'blue_oyster', 'pink_oyster', 'golden_oyster', 'lions_mane', 'shiitake', 'wine_cap',
+      'blue_oyster', 'grey_oyster', 'pink_oyster', 'golden_oyster', 'lions_mane', 'shiitake', 'wine_cap',
     ]);
   });
 
@@ -28,7 +28,7 @@ describe('species presets', () => {
   it('matches design-doc colonization ranges', () => {
     const col = Object.fromEntries(list.map((s) => [s.id, [s.phases[0].minDays, s.phases[0].maxDays]]));
     expect(col).toEqual({
-      blue_oyster: [10, 21], pink_oyster: [10, 14], golden_oyster: [10, 18],
+      blue_oyster: [10, 21], grey_oyster: [10, 18], pink_oyster: [10, 14], golden_oyster: [10, 18],
       lions_mane: [14, 28], shiitake: [60, 90], wine_cap: [60, 120],
     });
   });
