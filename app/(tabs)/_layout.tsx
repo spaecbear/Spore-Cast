@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { useNotifications } from '../../src/notifications/useNotifications';
 import { useTheme } from '../../src/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -9,6 +10,7 @@ const icon = (name: IconName) => ({ color, size }: { color: string; size: number
 
 export default function TabsLayout() {
   const { colors, fonts } = useTheme();
+  useNotifications();
   return (
     <Tabs
       screenOptions={{

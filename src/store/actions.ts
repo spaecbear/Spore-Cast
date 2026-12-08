@@ -300,3 +300,7 @@ export function deleteBatch(s: AppState, batchId: string): AppState {
 export function updateBatch(s: AppState, batchId: string, patch: Partial<Pick<Batch, 'name' | 'notes' | 'dryWeightG'>>): AppState {
   return { ...s, batches: s.batches.map((b) => (b.id === batchId ? { ...b, ...patch } : b)) };
 }
+
+export function updateSettings(s: AppState, patch: Partial<AppState['settings']>): AppState {
+  return { ...s, settings: { ...s.settings, ...patch } };
+}

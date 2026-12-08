@@ -145,6 +145,9 @@ export interface Settings {
   digestTime: string; // HH:mm
   eveningNudgeEnabled: boolean;
   nudgeTime: string; // HH:mm
+  /** Separate reminders for time-sensitive tasks (fresh air, harvest window). */
+  taskRemindersEnabled: boolean;
+  reminderTime: string; // HH:mm
   weightUnit: 'g' | 'oz';
   tempUnit: 'F' | 'C';
 }
@@ -153,6 +156,8 @@ export const DEFAULT_SETTINGS: Settings = {
   digestTime: '08:00',
   eveningNudgeEnabled: true,
   nudgeTime: '20:00',
+  taskRemindersEnabled: true,
+  reminderTime: '12:00',
   weightUnit: 'g',
   tempUnit: 'F',
 };

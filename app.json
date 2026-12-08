@@ -38,6 +38,12 @@
           "photosPermission": "Spore-Cast uses your photos to attach pictures to grow notes.",
           "cameraPermission": "Spore-Cast uses the camera to photograph your grows."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#8B5A2B"
+        }
       ]
     ],
     "scheme": "sporecast"
