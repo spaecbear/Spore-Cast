@@ -1,11 +1,9 @@
-import { confirmDestructive } from './confirm';
-import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Image, Pressable, Switch, View } from 'react-native';
-import { formatShort, todayStr } from '../lib/dates';
+import { Image, Switch, View } from 'react-native';
+import { todayStr } from '../lib/dates';
 import { CONTAMINATION_LABELS } from '../lib/labels';
-import type { ContaminationType, Observation } from '../lib/types';
-import { addObservation, deleteObservation } from '../store/actions';
+import type { ContaminationType } from '../lib/types';
+import { addObservation } from '../store/actions';
 import { deletePhoto, pickPhoto } from '../store/photos';
 import { useStore } from '../store/StoreProvider';
 import { useTheme } from '../theme';
@@ -77,39 +75,5 @@ export function ObservationSheet({ batchId, visible, onClose }: { batchId: strin
       )}
       <Button title="Save" onPress={save} disabled={!text.trim() && !photo && !contam} />
     </Sheet>
-  );
-}
-
-export function ObservationFeed({ items }: { items: Observation[] }) {
-  const { update } = useStore();
-  const { colors, radius, fonts } = useTheme();
-  if (!items.length) return <Body muted>No notes yet.</Body>;
-  const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
-  const confirmDelete = (o: Observation) =>
-    confirmDestructive('Delete note?', undefined, 'Delete', () => {
-      deletePhoto(o.photoUri);
-      update((s) => deleteObservation(s, o.id));
-    });
-  return (
-    <View style={{ gap: 14 }}>
-      {sorted.map((o) => (
-        <Pressable key={o.id} onLongPress={() => confirmDelete(o)} style={{ gap: 6 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Body muted style={{ fontSize: 12, fontFamily: fonts.bodySemiBold }}>{formatShort(o.date)}</Body>
-            {o.isContamination && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                <Ionicons name="warning-outline" size={13} color={colors.warning} />
-                <Body style={{ fontSize: 12, color: colors.warning }}>
-                  {CONTAMINATION_LABELS[o.contaminationType ?? 'other']}
-                </Body>
-              </View>
-            )}
-          </View>
-          {!!o.text && <Body>{o.text}</Body>}
-          {o.photoUri && <Image source={{ uri: o.photoUri }} style={{ width: '100%', height: 200, borderRadius: radius }} />}
-        </Pressable>
-      ))}
-      <Body muted style={{ fontSize: 12 }}>Long-press a note to delete it.</Body>
-    </View>
   );
 }

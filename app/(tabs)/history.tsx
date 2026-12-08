@@ -6,7 +6,9 @@ import { ChipRow } from '../../src/components/Chips';
 import { ScreenBackground } from '../../src/components/Paper';
 import { Body, Button, Card, EmptyState, Heading } from '../../src/components/ui';
 import { formatShort } from '../../src/lib/dates';
-import { CONTAINER_LABELS, END_REASON_LABELS } from '../../src/lib/labels';
+import { CONTAINER_LABELS, END_REASON_LABELS, SUBSTRATE_LABELS } from '../../src/lib/labels';
+import { historyOverview, noteSummary } from '../../src/lib/insights';
+import { HistoryOverview } from '../../src/components/HistoryOverview';
 import { batchStats } from '../../src/lib/stats';
 import type { ContainerType } from '../../src/lib/types';
 import { formatWeight } from '../../src/lib/units';
@@ -34,6 +36,10 @@ export default function HistoryScreen() {
       .sort((a, b) => endDate(b.id).localeCompare(endDate(a.id)));
   }, [state.batches, state.milestones]);
 
+  const overview = useMemo(
+    () => historyOverview(state.batches, state.species, state.milestones, state.harvests),
+    [state.batches, state.species, state.milestones, state.harvests],
+  );
   const speciesName = (id: string) => state.species.find((s) => s.id === id)?.name ?? 'Unknown';
   const speciesOptions = [...new Set(ended.map((b) => b.speciesId))].map((id) => ({ value: id, label: speciesName(id) }));
   const containerOptions = [...new Set(ended.map((b) => b.containerType))].map((c) => ({ value: c as string, label: CONTAINER_LABELS[c as ContainerType] }));
@@ -59,6 +65,7 @@ export default function HistoryScreen() {
   return (
     <ScreenBackground>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: selecting ? 120 : 48 }}>
+        {!selecting && <HistoryOverview overview={overview} unit={unit} />}
         {speciesOptions.length > 1 && (
           <ChipRow value={speciesFilter} onChange={setSpeciesFilter} options={[{ value: ALL, label: 'All species' }, ...speciesOptions]} />
         )}
@@ -78,6 +85,7 @@ export default function HistoryScreen() {
           const st = batchStats(b, state.milestones, state.harvests);
           const isSel = selected.includes(b.id);
           const contaminated = b.endReason === 'contaminated';
+          const notes = noteSummary(b.id, state.observations);
           return (
             <Pressable key={b.id} onPress={() => (selecting ? toggle(b.id) : router.push(`/batch/${b.id}`))}>
               <Card stain style={isSel ? { borderWidth: 2, borderColor: colors.accent } : undefined}>
@@ -88,7 +96,12 @@ export default function HistoryScreen() {
                   <View style={{ flex: 1 }}>
                     <Heading style={{ fontSize: 18 }}>{b.name}</Heading>
                     <Body muted style={{ fontSize: 13 }}>
-                      {speciesName(b.speciesId)} · {CONTAINER_LABELS[b.containerType]} · {formatShort(b.startDate)}
+                      {speciesName(b.speciesId)} · {CONTAINER_LABELS[b.containerType]} · {SUBSTRATE_LABELS[b.substrate]}
+                    </Body>
+                    <Body muted style={{ fontSize: 13 }}>
+                      {formatShort(b.startDate)}
+                      {st.durationDays !== null && ` · ${st.durationDays} days`}
+                      {st.biologicalEfficiency !== null && ` · ${Math.round(st.biologicalEfficiency)}% BE`}
                     </Body>
                     <Body style={{ fontSize: 13, color: contaminated ? colors.warning : colors.moss, marginTop: 2 }}>
                       {END_REASON_LABELS[b.endReason ?? 'abandoned']}
@@ -98,6 +111,25 @@ export default function HistoryScreen() {
                       <Stat label="1st harvest" value={st.daysToFirstHarvest !== null ? `${st.daysToFirstHarvest} d` : '—'} />
                       <Stat label="Yield" value={st.totalYieldG ? formatWeight(st.totalYieldG, unit) : '—'} />
                     </View>
+                    {notes.notes > 0 && (
+                      <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.spore, gap: 2 }}>
+                        {notes.latest && (
+                          <Body numberOfLines={2} style={{ fontSize: 13, fontStyle: 'italic' }}>
+                            “{notes.latest.text}”
+                          </Body>
+                        )}
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                          <Body muted style={{ fontSize: 12 }}>
+                            <Ionicons name="create-outline" size={12} /> {notes.notes} note{notes.notes === 1 ? '' : 's'}
+                          </Body>
+                          {notes.photos > 0 && (
+                            <Body muted style={{ fontSize: 12 }}>
+                              <Ionicons name="camera-outline" size={12} /> {notes.photos} photo{notes.photos === 1 ? '' : 's'}
+                            </Body>
+                          )}
+                        </View>
+                      </View>
+                    )}
                   </View>
                 </View>
               </Card>
