@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "Spore-Cast",
+    "slug": "spore-cast",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F3EADB"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sporecast.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F3EADB"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "package": "com.sporecast.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Spore-Cast",
+      "shortName": "Spore-Cast",
+      "themeColor": "#F3EADB",
+      "backgroundColor": "#F3EADB",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Spore-Cast uses your photos to attach pictures to grow notes.",
+          "cameraPermission": "Spore-Cast uses the camera to photograph your grows."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#8B5A2B"
+        }
+      ],
+      "expo-asset"
+    ],
+    "scheme": "sporecast"
+  }
+}
