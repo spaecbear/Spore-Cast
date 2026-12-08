@@ -10,6 +10,7 @@ import { CONTAINER_LABELS, END_REASON_LABELS } from '../../src/lib/labels';
 import { batchStats } from '../../src/lib/stats';
 import type { ContainerType } from '../../src/lib/types';
 import { formatWeight } from '../../src/lib/units';
+import { useHistoryTransfer } from '../../src/components/useHistoryTransfer';
 import { useStore } from '../../src/store/StoreProvider';
 import { useTheme } from '../../src/theme';
 
@@ -24,6 +25,7 @@ export default function HistoryScreen() {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const unit = state.settings.weightUnit;
+  const transfer = useHistoryTransfer();
 
   const ended = useMemo(() => {
     const endDate = (id: string) => state.milestones.find((m) => m.batchId === id && m.type === 'batch_ended')?.date ?? '';
@@ -42,7 +44,11 @@ export default function HistoryScreen() {
   if (!ended.length) {
     return (
       <ScreenBackground>
-        <EmptyState title="No finished grows yet" message="When you end a batch it lands here, so you can compare timelines and yields." />
+        <EmptyState
+          title="No finished grows yet"
+          message="When you end a batch it lands here, so you can compare timelines and yields. Moving from another phone? Import its history."
+          action={<Button title="Import history" variant="ghost" onPress={transfer.importNow} />}
+        />
       </ScreenBackground>
     );
   }
@@ -98,6 +104,16 @@ export default function HistoryScreen() {
             </Pressable>
           );
         })}
+        {!selecting && (
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Button title="Export history" variant="ghost" onPress={transfer.exportNow} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button title="Import history" variant="ghost" onPress={transfer.importNow} />
+            </View>
+          </View>
+        )}
       </ScrollView>
 
       {selecting && (

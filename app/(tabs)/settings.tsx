@@ -5,6 +5,7 @@ import { Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { ChipRow } from '../../src/components/Chips';
 import { confirmDestructive, notify } from '../../src/components/confirm';
+import { useHistoryTransfer } from '../../src/components/useHistoryTransfer';
 import { ScreenBackground } from '../../src/components/Paper';
 import { Body, Button, Card, Heading } from '../../src/components/ui';
 import type { Settings } from '../../src/lib/types';
@@ -29,6 +30,7 @@ export default function SettingsScreen() {
   const { colors, fonts } = useTheme();
   const { settings, species } = state;
   const [picking, setPicking] = useState<TimeKey | null>(null);
+  const history = useHistoryTransfer();
   const set = (patch: Partial<Settings>) => update((s) => updateSettings(s, patch));
 
   const runImport = async (mode: 'all' | 'species') => {
@@ -122,8 +124,16 @@ export default function SettingsScreen() {
 
         <Heading style={{ fontSize: 20, marginTop: 8 }}>Backup</Heading>
         <Card style={{ gap: 10 }}>
+          <Body style={{ fontFamily: fonts.bodySemiBold }}>Move history to another phone</Body>
           <Body muted style={{ fontSize: 13 }}>
-            One JSON file with your batches, tasks, notes, harvests, species and settings. Photos stay on this phone.
+            Finished grows with their milestones, notes, harvests, species and photos. Importing adds to what's already here; nothing is replaced.
+          </Body>
+          <Button title="Export history" onPress={history.exportNow} />
+          <Button title="Import history" variant="ghost" onPress={history.importNow} />
+          <View style={{ height: 1, backgroundColor: colors.spore, marginVertical: 4 }} />
+          <Body style={{ fontFamily: fonts.bodySemiBold }}>Full backup</Body>
+          <Body muted style={{ fontSize: 13 }}>
+            One JSON file with your batches, tasks, notes, harvests, species and settings. Restoring replaces everything. Photos stay on this phone.
           </Body>
           <Button title="Export backup" onPress={() => exportBackup(state).catch((e) => notify('Export failed', String(e?.message ?? e)))} />
           <Button title="Import custom species" variant="ghost" onPress={() => runImport('species')} />
