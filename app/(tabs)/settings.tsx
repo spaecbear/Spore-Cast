@@ -2,11 +2,15 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { format } from 'date-fns';
 import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import { router } from 'expo-router';
 import { ChipRow } from '../../src/components/Chips';
+import { confirmDestructive, notify } from '../../src/components/confirm';
 import { ScreenBackground } from '../../src/components/Paper';
-import { Body, Card, Heading } from '../../src/components/ui';
+import { Body, Button, Card, Heading } from '../../src/components/ui';
 import type { Settings } from '../../src/lib/types';
-import { updateSettings } from '../../src/store/actions';
+import { syncAll, updateSettings } from '../../src/store/actions';
+import { importCustomSpecies, parseBackup } from '../../src/store/backup';
+import { exportBackup, pickBackupText } from '../../src/store/backupFiles';
 import { useStore } from '../../src/store/StoreProvider';
 import { useTheme } from '../../src/theme';
 
@@ -22,10 +26,33 @@ const label = (hhmm: string) => format(toDate(hhmm), 'h:mm a');
 
 export default function SettingsScreen() {
   const { state, update } = useStore();
-  const { colors } = useTheme();
+  const { colors, fonts } = useTheme();
   const { settings, species } = state;
   const [picking, setPicking] = useState<TimeKey | null>(null);
   const set = (patch: Partial<Settings>) => update((s) => updateSettings(s, patch));
+
+  const runImport = async (mode: 'all' | 'species') => {
+    try {
+      const text = await pickBackupText();
+      if (!text) return;
+      const incoming = parseBackup(text);
+      if (mode === 'species') {
+        const { added, updated } = importCustomSpecies(state, incoming.species);
+        update((s) => importCustomSpecies(s, incoming.species).state);
+        notify('Species imported', added + updated ? `${added} added, ${updated} updated.` : 'No custom species in that backup.');
+        return;
+      }
+      const n = incoming.batches.length;
+      confirmDestructive(
+        'Replace all data?',
+        `This replaces everything on this phone with the backup (${n} batch${n === 1 ? '' : 'es'}).`,
+        'Replace',
+        () => update(() => syncAll(incoming)),
+      );
+    } catch (e) {
+      notify('Import failed', e instanceof Error ? e.message : String(e));
+    }
+  };
 
   const switchProps = { trackColor: { true: colors.accent, false: colors.spore }, thumbColor: colors.background };
 
@@ -68,16 +95,40 @@ export default function SettingsScreen() {
           </Row>
         </Card>
 
-        <Heading style={{ fontSize: 20, marginTop: 8 }}>Species</Heading>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+          <Heading style={{ fontSize: 20 }}>Species</Heading>
+          <Pressable onPress={() => router.push('/species/new')}>
+            <Body style={{ color: colors.accent, fontFamily: fonts.bodySemiBold }}>+ New species</Body>
+          </Pressable>
+        </View>
         {species.map((s) => (
-          <Card key={s.id}>
-            <Body style={{ fontSize: 16 }}>{s.name}</Body>
-            <Body muted>
-              {s.category} · {s.phases.length} phases · {s.maxFlushes ?? 'seasonal'} flushes
-            </Body>
-          </Card>
+          <Pressable key={s.id} onPress={() => router.push(`/species/${s.id}`)}>
+            <Card style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ flex: 1 }}>
+                <Body style={{ fontSize: 16 }}>
+                  {s.name}
+                  {s.isCustom ? <Body muted style={{ fontSize: 12 }}>  custom</Body> : null}
+                </Body>
+                <Body muted style={{ fontSize: 13 }}>
+                  {s.category} · {s.phases.length} phases · {s.maxFlushes ?? 'seasonal'} flushes
+                </Body>
+              </View>
+              <Pressable onPress={() => router.push({ pathname: '/species/[id]', params: { id: 'new', copy: s.id } })} hitSlop={8}>
+                <Body style={{ color: colors.accent, fontSize: 13, fontFamily: fonts.bodySemiBold }}>Duplicate</Body>
+              </Pressable>
+            </Card>
+          </Pressable>
         ))}
-        <Body muted style={{ fontSize: 12 }}>Custom species and editing presets arrive in a later milestone.</Body>
+
+        <Heading style={{ fontSize: 20, marginTop: 8 }}>Backup</Heading>
+        <Card style={{ gap: 10 }}>
+          <Body muted style={{ fontSize: 13 }}>
+            One JSON file with your batches, tasks, notes, harvests, species and settings. Photos stay on this phone.
+          </Body>
+          <Button title="Export backup" onPress={() => exportBackup(state).catch((e) => notify('Export failed', String(e?.message ?? e)))} />
+          <Button title="Import custom species" variant="ghost" onPress={() => runImport('species')} />
+          <Button title="Restore everything from backup" variant="ghost" onPress={() => runImport('all')} />
+        </Card>
       </ScrollView>
 
       {picking && (

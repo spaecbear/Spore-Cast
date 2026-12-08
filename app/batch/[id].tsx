@@ -1,7 +1,8 @@
+import { confirmDestructive } from '../../src/components/confirm';
 // Batch detail: phase timeline, milestone chips, checklist, observations, harvests.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { BatchChecklist } from '../../src/components/BatchChecklist';
 import { HarvestLog, HarvestSheet } from '../../src/components/Harvests';
 import { MilestoneChips } from '../../src/components/MilestoneChips';
@@ -17,6 +18,7 @@ import { batchDay } from '../../src/lib/schedule';
 import { formatWeight, gToOz, parseWeight } from '../../src/lib/units';
 import { batchSchedule, deleteBatch, updateBatch } from '../../src/store/actions';
 import { deletePhoto } from '../../src/store/photos';
+import { applySpeciesToBatch, batchOutOfDate } from '../../src/store/species';
 import { useStore } from '../../src/store/StoreProvider';
 import { useTheme } from '../../src/theme';
 
@@ -42,18 +44,11 @@ export default function BatchDetailScreen() {
   const liters = Math.round(batch.containerVolumeL * 10) / 10;
 
   const confirmDelete = () =>
-    Alert.alert('Delete this batch?', 'Its tasks, notes, photos and harvests are removed for good.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          observations.forEach((o) => deletePhoto(o.photoUri));
-          router.back();
-          update((s) => deleteBatch(s, batch.id));
-        },
-      },
-    ]);
+    confirmDestructive('Delete this batch?', 'Its tasks, notes, photos and harvests are removed for good.', 'Delete', () => {
+      observations.forEach((o) => deletePhoto(o.photoUri));
+      router.back();
+      update((s) => deleteBatch(s, batch.id));
+    });
 
   const saveDry = () => {
     update((s) => updateBatch(s, batch.id, { dryWeightG: dryText.trim() ? parseWeight(dryText, unit) : null }));
@@ -84,6 +79,24 @@ export default function BatchDetailScreen() {
             </View>
           )}
         </Card>
+
+        {!ended && batchOutOfDate(state, batch.id) && (
+          <Card style={{ gap: 8, borderWidth: 1, borderColor: colors.accent }}>
+            <Body>{species?.name} has been edited since this batch started.</Body>
+            <Button
+              title="Apply species changes"
+              variant="ghost"
+              onPress={() =>
+                confirmDestructive(
+                  'Apply changes to this batch?',
+                  'Future open tasks are regenerated from the updated species. Finished tasks stay.',
+                  'Apply',
+                  () => update((s) => applySpeciesToBatch(s, batch.id)),
+                )
+              }
+            />
+          </Card>
+        )}
 
         <Section title="Milestones">
           <MilestoneChips batch={batch} />

@@ -1,5 +1,6 @@
+import { confirmDestructive } from './confirm';
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { formatShort, todayStr } from '../lib/dates';
 import type { Harvest } from '../lib/types';
 import { formatWeight, parseWeight } from '../lib/units';
@@ -54,10 +55,9 @@ export function HarvestLog({ items, dryWeightG }: { items: Harvest[]; dryWeightG
   const sorted = [...items].sort((a, b) => a.flushNumber - b.flushNumber || a.date.localeCompare(b.date));
   const total = items.reduce((n, h) => n + h.weightG, 0);
   const confirmDelete = (h: Harvest) =>
-    Alert.alert(`Delete flush ${h.flushNumber} harvest?`, undefined, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => update((s) => deleteHarvest(s, h.id)) },
-    ]);
+    confirmDestructive(`Delete flush ${h.flushNumber} harvest?`, undefined, 'Delete', () =>
+      update((s) => deleteHarvest(s, h.id)),
+    );
   return (
     <View style={{ gap: 6 }}>
       {sorted.map((h) => (

@@ -14,6 +14,8 @@ import { createBatch, defaultBatchName } from '../../src/store/actions';
 import { useStore } from '../../src/store/StoreProvider';
 import { useTheme } from '../../src/theme';
 
+const NEW_SPECIES = '__new';
+
 /** Sensible starting sizes in litres. */
 const DEFAULT_VOLUME_L: Record<ContainerType, number> = {
   monotub: 50,
@@ -116,7 +118,11 @@ export default function NewBatchScreen() {
       <Stack.Screen options={{ title: 'New batch' }} />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 18, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
         <Field label="Species">
-          <ChipRow options={state.species.map((s) => ({ value: s.id, label: s.name }))} value={speciesId} onChange={pickSpecies} />
+          <ChipRow
+            options={[...state.species.map((s) => ({ value: s.id, label: s.name })), { value: NEW_SPECIES, label: '+ New species' }]}
+            value={speciesId}
+            onChange={(id) => (id === NEW_SPECIES ? router.push('/species/new') : pickSpecies(id))}
+          />
         </Field>
 
         <Field label="Container">

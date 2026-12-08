@@ -1,6 +1,7 @@
+import { confirmDestructive } from './confirm';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Alert, Image, Pressable, Switch, View } from 'react-native';
+import { Image, Pressable, Switch, View } from 'react-native';
 import { formatShort, todayStr } from '../lib/dates';
 import { CONTAMINATION_LABELS } from '../lib/labels';
 import type { ContaminationType, Observation } from '../lib/types';
@@ -85,10 +86,10 @@ export function ObservationFeed({ items }: { items: Observation[] }) {
   if (!items.length) return <Body muted>No notes yet.</Body>;
   const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
   const confirmDelete = (o: Observation) =>
-    Alert.alert('Delete note?', undefined, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => { deletePhoto(o.photoUri); update((s) => deleteObservation(s, o.id)); } },
-    ]);
+    confirmDestructive('Delete note?', undefined, 'Delete', () => {
+      deletePhoto(o.photoUri);
+      update((s) => deleteObservation(s, o.id));
+    });
   return (
     <View style={{ gap: 14 }}>
       {sorted.map((o) => (
