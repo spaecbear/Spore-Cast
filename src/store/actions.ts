@@ -1,5 +1,5 @@
 // Pure state transitions. Screens call these through useStore().update(...).
-import { todayStr } from '../lib/dates';
+import { addDays, todayStr } from '../lib/dates';
 import { generateSchedule, regenerateTasks, type Schedule } from '../lib/schedule';
 import type {
   Batch,
@@ -97,8 +97,8 @@ export function syncBatch(s: AppState, batchId: string, today = todayStr()): App
   if (!b || b.status !== 'active') return s;
   const mine = s.tasks.filter((t) => t.batchId === batchId);
   const { tasks: fresh } = batchSchedule(s, b, today);
-  const { keep, add } = regenerateTasks(mine, fresh, today);
-  if (add.length === 0 && keep.length === mine.length) return s;
+  const { keep, add, refreshed } = regenerateTasks(mine, fresh, today);
+  if (add.length === 0 && keep.length === mine.length && !refreshed) return s;
   return {
     ...s,
     tasks: [
@@ -211,7 +211,15 @@ export function logMilestone(
   const milestones = existing
     ? s.milestones.map((m) => (m === existing ? { ...m, date, note: note || m.note } : m))
     : [...s.milestones, { id: newId('m'), batchId, type, date, note }];
-  return syncBatch({ ...s, milestones }, batchId, today);
+  const synced = syncBatch({ ...s, milestones }, batchId, today);
+  // Logging the milestone answers every open check-in that was asking about it.
+  const at = new Date().toISOString();
+  return {
+    ...synced,
+    tasks: synced.tasks.map((t) =>
+      t.batchId === batchId && t.milestone === type && !t.completedAt && !t.skipped ? { ...t, completedAt: at } : t,
+    ),
+  };
 }
 
 export function removeMilestone(s: AppState, batchId: string, type: MilestoneType, today = todayStr()): AppState {
@@ -303,4 +311,42 @@ export function updateBatch(s: AppState, batchId: string, patch: Partial<Pick<Ba
 
 export function updateSettings(s: AppState, patch: Partial<AppState['settings']>): AppState {
   return { ...s, settings: { ...s.settings, ...patch } };
+}
+
+export interface ScheduleShift {
+  phase: string;
+  from: string;
+  to: string;
+}
+
+/** What logging milestone `type` on `date` would move: the first phase whose start changes. */
+export function previewMilestone(s: AppState, batchId: string, type: MilestoneType, date: string, today = todayStr()): ScheduleShift | null {
+  const b = s.batches.find((x) => x.id === batchId);
+  if (!b) return null;
+  const before = batchSchedule(s, b, today).phases;
+  const milestones = [
+    ...s.milestones.filter((m) => !(m.batchId === batchId && m.type === type)),
+    { id: 'preview', batchId, type, date, note: '' },
+  ];
+  const after = batchSchedule({ ...s, milestones }, b, today).phases;
+  for (let i = 0; i < after.length; i++) {
+    if (before[i] && after[i].start !== before[i].start) return { phase: after[i].name, from: before[i].start, to: after[i].start };
+  }
+  return null;
+}
+
+/** Expected date of each milestone not yet logged, from the current schedule. */
+export function milestoneEstimates(s: AppState, batchId: string, today = todayStr()): Partial<Record<MilestoneType, string>> {
+  const b = s.batches.find((x) => x.id === batchId);
+  if (!b || b.status !== 'active') return {};
+  const logged = milestoneDates(s, batchId);
+  const out: Partial<Record<MilestoneType, string>> = {};
+  for (const p of batchSchedule(s, b, today).phases) {
+    const def = b.phases.find((d) => d.id === p.key.split('#')[0]);
+    if (def?.endsOn.type === 'milestone' && !logged[def.endsOn.milestone] && !out[def.endsOn.milestone])
+      out[def.endsOn.milestone] = p.overdue ? today : p.end;
+    if (p.kind === 'fruiting' && p.flush === 1 && !logged.first_harvest && !out.first_harvest) out.first_harvest = addDays(p.end, -1);
+    if (p.kind === 'fruiting' && p.flush === 2 && !logged.second_flush && !out.second_flush) out.second_flush = addDays(p.end, -1);
+  }
+  return out;
 }

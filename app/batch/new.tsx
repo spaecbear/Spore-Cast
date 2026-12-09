@@ -1,12 +1,12 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ScrollView, TextInput, View } from 'react-native';
 import { ChipRow } from '../../src/components/Chips';
 import { ScreenBackground } from '../../src/components/Paper';
 import { SchedulePreview } from '../../src/components/SchedulePreview';
+import { DateField } from '../../src/components/Sheet';
 import { Body, Button, Card } from '../../src/components/ui';
-import { formatShort, lToQuarts, quartsToL, toDateStr, todayStr } from '../../src/lib/dates';
+import { lToQuarts, quartsToL, todayStr } from '../../src/lib/dates';
 import { CONTAINER_LABELS, SUBSTRATE_LABELS } from '../../src/lib/labels';
 import { generateSchedule } from '../../src/lib/schedule';
 import type { ContainerType, Substrate } from '../../src/lib/types';
@@ -46,7 +46,6 @@ export default function NewBatchScreen() {
   const [volumeText, setVolumeText] = useState(String(Math.round(lToQuarts(DEFAULT_VOLUME_L.monotub))));
   const [substrate, setSubstrate] = useState<Substrate>(species.defaultSubstrate);
   const [startDate, setStartDate] = useState(todayStr());
-  const [showDate, setShowDate] = useState(false);
   const [name, setName] = useState('');
   const [preview, setPreview] = useState(false);
 
@@ -146,20 +145,7 @@ export default function NewBatchScreen() {
         </Field>
 
         <Field label="Start date">
-          <Pressable onPress={() => setShowDate(true)} style={inputStyle}>
-            <Body>{startDate === todayStr() ? `Today (${formatShort(startDate)})` : formatShort(startDate)}</Body>
-          </Pressable>
-          {showDate && (
-            <DateTimePicker
-              value={new Date(`${startDate}T12:00:00`)}
-              mode="date"
-              display={Platform.OS === 'ios' ? 'inline' : 'default'}
-              onChange={(e, d) => {
-                setShowDate(Platform.OS === 'ios');
-                if (d && e.type !== 'dismissed') setStartDate(toDateStr(d));
-              }}
-            />
-          )}
+          <DateField value={startDate} onChange={setStartDate} />
         </Field>
 
         <Field label="Name (optional)">

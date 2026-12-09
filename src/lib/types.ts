@@ -111,6 +111,10 @@ export interface Task {
   completedAt: string | null;
   skipped: boolean;
   remind: boolean;
+  /** Check-in: ticking it asks whether this milestone has happened (and when). */
+  milestone?: MilestoneType;
+  /** Harvest check-in: ticking it opens the harvest log for this flush. */
+  harvestFlush?: number;
 }
 
 export interface Milestone {

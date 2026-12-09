@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { formatShort, todayStr } from '../lib/dates';
 import { END_REASON_LABELS, MILESTONE_LABELS, MILESTONE_ORDER } from '../lib/labels';
 import type { Batch, EndReason, MilestoneType } from '../lib/types';
-import { endBatch, logMilestone, milestoneDates, removeMilestone, reopenBatch } from '../store/actions';
+import { endBatch, logMilestone, milestoneDates, milestoneEstimates, removeMilestone, reopenBatch } from '../store/actions';
 import { useStore } from '../store/StoreProvider';
 import { useTheme } from '../theme';
 import { ChipRow } from './Chips';
@@ -16,6 +16,7 @@ export function MilestoneChips({ batch }: { batch: Batch }) {
   const { state, update } = useStore();
   const { colors, fonts } = useTheme();
   const logged = milestoneDates(state, batch.id);
+  const estimates = milestoneEstimates(state, batch.id);
   const [editing, setEditing] = useState<MilestoneType | null>(null);
   const [date, setDate] = useState(todayStr());
   const [note, setNote] = useState('');
@@ -47,6 +48,7 @@ export function MilestoneChips({ batch }: { batch: Batch }) {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {MILESTONE_ORDER.map((m) => {
         const d = logged[m];
+        const est = !d ? estimates[m] : undefined;
         return (
           <Pressable
             key={m}
@@ -67,6 +69,7 @@ export function MilestoneChips({ batch }: { batch: Batch }) {
             <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: d ? colors.onAccent : colors.ink }}>
               {MILESTONE_LABELS[m]}
               {d ? ` · ${formatShort(d).slice(4)}` : ''}
+              {est ? <Text style={{ color: colors.inkMuted }}>{` · est. ${formatShort(est).slice(4)}`}</Text> : null}
             </Text>
           </Pressable>
         );
