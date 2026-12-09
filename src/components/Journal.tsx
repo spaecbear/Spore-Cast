@@ -5,7 +5,7 @@ import { formatShort } from '../lib/dates';
 import type { JournalEntry } from '../lib/insights';
 import { CONTAMINATION_LABELS } from '../lib/labels';
 import type { Observation } from '../lib/types';
-import { formatWeight } from '../lib/units';
+import { formatYield } from '../lib/units';
 import { deleteObservation } from '../store/actions';
 import { deletePhoto } from '../store/photos';
 import { useStore } from '../store/StoreProvider';
@@ -51,7 +51,7 @@ export function Journal({ entries, unit }: { entries: JournalEntry[]; unit: 'g' 
               )}
               {e.kind === 'harvest' && (
                 <Body style={{ fontFamily: fonts.bodyMedium }}>
-                  Harvested {formatWeight(e.weightG, unit)} · flush {e.flush}
+                  Harvested {formatYield(e.weightG, e.count, unit)} · flush {e.flush}
                 </Body>
               )}
               {e.kind === 'note' && (

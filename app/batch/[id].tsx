@@ -19,7 +19,8 @@ import { CONTAINER_LABELS, END_REASON_LABELS, SUBSTRATE_LABELS } from '../../src
 import { batchDay } from '../../src/lib/schedule';
 import { batchJournal, flushTotals, yieldCurve } from '../../src/lib/insights';
 import { batchStats } from '../../src/lib/stats';
-import { formatWeight, gToOz, parseWeight } from '../../src/lib/units';
+import { formatWeight, formatYield, gToOz, parseWeight, preferredMeasure, type YieldMeasure } from '../../src/lib/units';
+import { ChipRow } from '../../src/components/Chips';
 import { batchSchedule, deleteBatch, updateBatch } from '../../src/store/actions';
 import { deletePhoto } from '../../src/store/photos';
 import { applySpeciesToBatch, batchOutOfDate } from '../../src/store/species';
@@ -34,6 +35,7 @@ export default function BatchDetailScreen() {
   const [showPlan, setShowPlan] = useState(false);
   const [dryText, setDryText] = useState('');
   const [notesText, setNotesText] = useState('');
+  const [measureChoice, setMeasureChoice] = useState<YieldMeasure | null>(null);
 
   const batch = state.batches.find((b) => b.id === id);
   if (!batch) return <EmptyState title="Batch not found" message="It may have been deleted." />;
@@ -51,6 +53,7 @@ export default function BatchDetailScreen() {
   const curve = yieldCurve(batch, state.harvests);
   const flushes = flushTotals(batch.id, state.harvests);
   const journal = batchJournal(batch, state.milestones, observations, harvests);
+  const measure = measureChoice ?? preferredMeasure(stats.totalYieldG, stats.totalCount);
   const days = (n: number | null) => (n === null ? '—' : `${n} d`);
 
   const confirmDelete = () =>
@@ -137,18 +140,27 @@ export default function BatchDetailScreen() {
             <Detail label="To 1st harvest" value={days(stats.daysToFirstHarvest)} />
             <Detail label={ended ? 'Total length' : 'Running'} value={ended ? days(stats.durationDays) : `${batchDay(batch.startDate, today)} d`} />
             <Detail label="Flushes" value={String(stats.flushes)} />
-            <Detail label="Total yield" value={stats.totalYieldG ? formatWeight(stats.totalYieldG, unit) : '—'} />
+            <Detail label="Total yield" value={formatYield(stats.totalYieldG, stats.totalCount, unit)} />
           </View>
           {!!batch.notes && <Body style={{ marginTop: 12 }}>{batch.notes}</Body>}
         </Section>
 
         {curve.length > 0 && (
           <Section title="Growth">
-            <GrowthChart points={curve} stats={stats} unit={unit} />
+            {stats.totalYieldG > 0 && stats.totalCount > 0 && (
+              <View style={{ marginBottom: 8 }}>
+                <ChipRow
+                  value={measure}
+                  onChange={setMeasureChoice}
+                  options={[{ value: 'weight', label: 'Weight' }, { value: 'count', label: 'Count' }]}
+                />
+              </View>
+            )}
+            <GrowthChart points={curve} stats={stats} unit={unit} measure={measure} />
             {flushes.length > 0 && (
               <View style={{ marginTop: 16 }}>
                 <Heading style={{ fontSize: 15, marginBottom: 6 }}>Yield per flush</Heading>
-                <FlushBars flushes={flushes} unit={unit} />
+                <FlushBars flushes={flushes} unit={unit} measure={measure} />
               </View>
             )}
           </Section>

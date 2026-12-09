@@ -142,7 +142,10 @@ export interface Harvest {
   batchId: string;
   flushNumber: number;
   date: string;
+  /** Fresh weight; 0 when only counted. */
   weightG: number;
+  /** Number of mushrooms picked, if counted. */
+  count?: number | null;
 }
 
 export interface Settings {
