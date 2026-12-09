@@ -1,5 +1,5 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useState, type ReactNode } from 'react';
+import { createElement, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View, type TextInputProps } from 'react-native';
 import { formatShort, toDateStr, todayStr } from '../lib/dates';
 import { useTheme } from '../theme';
@@ -46,9 +46,10 @@ export function Input(props: TextInputProps) {
 }
 
 /** Tap to open the native date picker. Defaults are the caller's job (usually today). */
-export function DateField({ value, onChange, max }: { value: string; onChange: (d: string) => void; max?: string }) {
+export function DateField({ value, onChange, max, min }: { value: string; onChange: (d: string) => void; max?: string; min?: string }) {
   const [open, setOpen] = useState(false);
   const style = useInputStyle();
+  if (Platform.OS === 'web') return <WebDateInput value={value} onChange={onChange} max={max} min={min} style={style} />;
   return (
     <View>
       <Pressable onPress={() => setOpen(true)} style={style}>
@@ -59,6 +60,7 @@ export function DateField({ value, onChange, max }: { value: string; onChange: (
           value={new Date(`${value}T12:00:00`)}
           mode="date"
           maximumDate={max ? new Date(`${max}T12:00:00`) : undefined}
+          minimumDate={min ? new Date(`${min}T12:00:00`) : undefined}
           display={Platform.OS === 'ios' ? 'inline' : 'default'}
           onChange={(e, d) => {
             setOpen(Platform.OS === 'ios');
@@ -68,6 +70,19 @@ export function DateField({ value, onChange, max }: { value: string; onChange: (
       )}
     </View>
   );
+}
+
+/** The native picker has no web build; use the browser's own date input there. */
+function WebDateInput({ value, onChange, max, min, style }: { value: string; onChange: (d: string) => void; max?: string; min?: string; style: object }) {
+  const { colors, fonts } = useTheme();
+  return createElement('input', {
+    type: 'date',
+    value,
+    max,
+    min,
+    onChange: (e: { target: { value: string } }) => e.target.value && onChange(e.target.value),
+    style: { ...style, borderStyle: 'solid', fontFamily: fonts.body, fontSize: 16, color: colors.ink, width: '100%', boxSizing: 'border-box', colorScheme: 'light dark' },
+  });
 }
 
 export function FieldLabel({ children }: { children: string }) {

@@ -164,6 +164,7 @@ export function generateSchedule(input: ScheduleInput): Schedule {
             completedAt: null,
             skipped: false,
             remind: false,
+            milestone: m,
           });
         }
       }
@@ -171,7 +172,7 @@ export function generateSchedule(input: ScheduleInput): Schedule {
 
     phases.push({ key, name, kind: def.kind, flush, start, end, overdue });
     // While overdue, the phase's own tasks stop at the expected end; the checks take over.
-    tasks.push(...phaseTasks(def, key, name, start, overdue ? expectedEnd : end, containerType));
+    tasks.push(...phaseTasks(def, key, name, start, overdue ? expectedEnd : end, containerType, flush));
     cursor = end;
   }
 
@@ -186,10 +187,32 @@ function phaseTasks(
   start: DateStr,
   end: DateStr,
   container: ContainerType,
+  flush: number | null,
 ): GeneratedTask[] {
   const len = daysBetween(start, end);
   if (len <= 0) return [];
   const out: GeneratedTask[] = [];
+  const milestone = def.endsOn.type === 'milestone' ? def.endsOn.milestone : undefined;
+  const checkIn = (title: string): Pick<GeneratedTask, 'milestone' | 'harvestFlush'> => {
+    if (milestone && /^check\b/i.test(title)) return { milestone };
+    if (def.kind === 'fruiting' && /^(harvest|scout)\b/i.test(title)) return { harvestFlush: flush ?? 1 };
+    return {};
+  };
+  // A milestone phase with no check task of its own (e.g. waiting for pins)
+  // gets one every 2 days, so there is always somewhere to report it.
+  if (milestone && !def.tasks.some((t) => checkIn(t.title).milestone)) {
+    for (let d = 1; d < len; d += 2)
+      out.push({
+        phase: name,
+        title: `Check: ${MILESTONE_LABELS[milestone].toLowerCase()} yet?`,
+        dueDate: addDays(start, d),
+        recurrenceGroup: `${key}:check`,
+        completedAt: null,
+        skipped: false,
+        remind: false,
+        milestone,
+      });
+  }
   for (const t of def.tasks) {
     const { title, everyNDays, timesPerDay } = resolveTask(t, container);
     const base = {
@@ -199,6 +222,7 @@ function phaseTasks(
       completedAt: null,
       skipped: false,
       remind: !!t.remind,
+      ...checkIn(title),
     };
     if (t.type === 'recurring') {
       for (let d = 0; d < len; d += everyNDays)
@@ -249,14 +273,23 @@ export function regenerateTasks<T extends GeneratedTask>(
   existing: T[],
   fresh: GeneratedTask[],
   fromDate: DateStr,
-): { keep: T[]; add: GeneratedTask[] } {
-  const freshKeys = new Set(fresh.map(taskKey));
-  const keep = existing.filter((t) => t.completedAt || t.skipped || freshKeys.has(taskKey(t)));
+): { keep: T[]; add: GeneratedTask[]; refreshed: boolean } {
+  const freshByKey = new Map(fresh.map((t) => [taskKey(t), t]));
+  let refreshed = false;
+  const keep = existing
+    .filter((t) => t.completedAt || t.skipped || freshByKey.has(taskKey(t)))
+    .map((t) => {
+      // Carry check-in links onto tasks stored before they existed.
+      const f = freshByKey.get(taskKey(t));
+      if (!f || (f.milestone === t.milestone && f.harvestFlush === t.harvestFlush)) return t;
+      refreshed = true;
+      return { ...t, milestone: f.milestone, harvestFlush: f.harvestFlush };
+    });
   const have = new Set(existing.map(taskKey));
   const add = fresh.filter(
     (t) =>
       !have.has(taskKey(t)) &&
       (t.dueDate >= fromDate || !!t.recurrenceGroup?.endsWith(':overdue-check')),
   );
-  return { keep, add };
+  return { keep, add, refreshed };
 }

@@ -11,10 +11,23 @@ import { ChipRow } from './Chips';
 import { DateField, FieldLabel, Input, Sheet } from './Sheet';
 import { Body, Button } from './ui';
 
-export function HarvestSheet({ batchId, visible, onClose }: { batchId: string; visible: boolean; onClose: () => void }) {
+export function HarvestSheet({
+  batchId,
+  visible,
+  onClose,
+  initialFlush,
+  onSaved,
+}: {
+  batchId: string;
+  visible: boolean;
+  onClose: () => void;
+  /** Preselect a flush (e.g. from that flush's harvest task). */
+  initialFlush?: number;
+  onSaved?: () => void;
+}) {
   const { state, update } = useStore();
   const unit = state.settings.weightUnit;
-  const next = nextFlushNumber(state, batchId);
+  const next = initialFlush ?? nextFlushNumber(state, batchId);
   const [flush, setFlush] = useState<string | null>(null);
   const [date, setDate] = useState(todayStr());
   const [weight, setWeight] = useState('');
@@ -25,6 +38,7 @@ export function HarvestSheet({ batchId, visible, onClose }: { batchId: string; v
   const save = () => {
     if (!grams) return;
     update((s) => addHarvest(s, { batchId, flushNumber: flushNo, date, weightG: grams }));
+    onSaved?.();
     setWeight('');
     setFlush(null);
     setDate(todayStr());

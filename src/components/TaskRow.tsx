@@ -1,5 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { CheckInSheet } from './CheckInSheet';
+import { HarvestSheet } from './Harvests';
 import { daysBetween, formatShort } from '../lib/dates';
 import type { Task } from '../lib/types';
 import { completeTask, isOpen, reopenTask, skipTask } from '../store/actions';
@@ -15,7 +18,12 @@ export function TaskRow({ task, today, showDate, missed = 0 }: { task: Task; tod
   const future = task.dueDate > today;
   const tint = task.completedAt ? colors.moss : overdue ? colors.warning : colors.inkMuted;
 
-  const toggle = () => update((s) => (open ? completeTask(s, task.id) : reopenTask(s, task.id)));
+  const [sheet, setSheet] = useState<'checkin' | 'harvest' | null>(null);
+  const toggle = () => {
+    if (open && task.milestone) return setSheet('checkin');
+    if (open && task.harvestFlush) return setSheet('harvest');
+    update((s) => (open ? completeTask(s, task.id) : reopenTask(s, task.id)));
+  };
   const late = daysBetween(task.dueDate, today);
   const lateText = late === 1 ? 'Yesterday' : `${late} days late`;
   const missedText = missed ? `${missed} earlier missed` : null;
@@ -62,6 +70,16 @@ export function TaskRow({ task, today, showDate, missed = 0 }: { task: Task; tod
         <Pressable onPress={() => update((s) => skipTask(s, task.id))} hitSlop={8}>
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.inkMuted }}>Skip</Text>
         </Pressable>
+      )}
+      {sheet === 'checkin' && <CheckInSheet task={task} onClose={() => setSheet(null)} />}
+      {sheet === 'harvest' && (
+        <HarvestSheet
+          batchId={task.batchId}
+          visible
+          initialFlush={task.harvestFlush}
+          onClose={() => setSheet(null)}
+          onSaved={() => update((s) => completeTask(s, task.id))}
+        />
       )}
     </View>
   );
