@@ -8,7 +8,7 @@ import { Body, Card, Heading } from '../src/components/ui';
 import { CONTAINER_LABELS, MILESTONE_LABELS } from '../src/lib/labels';
 import { batchStats, type BatchStats } from '../src/lib/stats';
 import type { Batch, MilestoneType } from '../src/lib/types';
-import { formatWeight } from '../src/lib/units';
+import { formatYield, preferredMeasure } from '../src/lib/units';
 import { useStore } from '../src/store/StoreProvider';
 import { useTheme, type Palette } from '../src/theme';
 
@@ -164,17 +164,19 @@ function Timeline({ batches, stats, width, palette }: { batches: Batch[]; stats:
 
 function YieldBars({ batches, stats, palette, unit }: { batches: Batch[]; stats: BatchStats[]; palette: string[]; unit: 'g' | 'oz' }) {
   const { colors, radius } = useTheme();
-  const max = Math.max(1, ...stats.map((s) => s.totalYieldG));
+  const measure = preferredMeasure(stats.reduce((n, s) => n + s.totalYieldG, 0), stats.reduce((n, s) => n + s.totalCount, 0));
+  const val = (s: BatchStats) => (measure === 'weight' ? s.totalYieldG : s.totalCount);
+  const max = Math.max(1, ...stats.map(val));
   return (
     <View style={{ gap: 10 }}>
       {batches.map((b, i) => (
         <View key={b.id} style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Body style={{ fontSize: 13 }}>{b.name}</Body>
-            <Body style={{ fontSize: 13 }}>{stats[i].totalYieldG ? formatWeight(stats[i].totalYieldG, unit) : '—'}</Body>
+            <Body style={{ fontSize: 13 }}>{formatYield(stats[i].totalYieldG, stats[i].totalCount, unit)}</Body>
           </View>
           <View style={{ height: 14, backgroundColor: colors.background, borderRadius: radius / 2, overflow: 'hidden' }}>
-            <View style={{ width: `${(stats[i].totalYieldG / max) * 100}%`, height: '100%', backgroundColor: palette[i] }} />
+            <View style={{ width: `${(val(stats[i]) / max) * 100}%`, height: '100%', backgroundColor: palette[i] }} />
           </View>
         </View>
       ))}
@@ -191,7 +193,8 @@ function StatsTable({ batches, stats, palette, unit }: { batches: Batch[]; stats
     ['Days to 1st harvest', (s) => days(s.daysToFirstHarvest)],
     ['Total days', (s) => days(s.durationDays)],
     ['Flushes', (s) => String(s.flushes)],
-    ['Total yield', (s) => (s.totalYieldG ? formatWeight(s.totalYieldG, unit) : '—')],
+    ['Total weight', (s) => (s.totalYieldG ? formatYield(s.totalYieldG, 0, unit) : '—')],
+    ['Mushrooms', (s) => (s.totalCount ? String(s.totalCount) : '—')],
     ['Bio. efficiency', (s) => (s.biologicalEfficiency === null ? '—' : `${Math.round(s.biologicalEfficiency)}%`)],
   ];
   return (

@@ -11,7 +11,7 @@ import { historyOverview, noteSummary } from '../../src/lib/insights';
 import { HistoryOverview } from '../../src/components/HistoryOverview';
 import { batchStats } from '../../src/lib/stats';
 import type { ContainerType } from '../../src/lib/types';
-import { formatWeight } from '../../src/lib/units';
+import { formatYield } from '../../src/lib/units';
 import { useHistoryTransfer } from '../../src/components/useHistoryTransfer';
 import { useStore } from '../../src/store/StoreProvider';
 import { useTheme } from '../../src/theme';
@@ -109,7 +109,7 @@ export default function HistoryScreen() {
                     <View style={{ flexDirection: 'row', gap: 16, marginTop: 8 }}>
                       <Stat label="Colonized" value={st.daysToColonize !== null ? `${st.daysToColonize} d` : '—'} />
                       <Stat label="1st harvest" value={st.daysToFirstHarvest !== null ? `${st.daysToFirstHarvest} d` : '—'} />
-                      <Stat label="Yield" value={st.totalYieldG ? formatWeight(st.totalYieldG, unit) : '—'} />
+                      <Stat label="Yield" value={formatYield(st.totalYieldG, st.totalCount, unit)} />
                     </View>
                     {notes.notes > 0 && (
                       <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.spore, gap: 2 }}>

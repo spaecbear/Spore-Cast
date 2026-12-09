@@ -27,7 +27,7 @@ describe('insights', () => {
 
   it('totals each flush', () => {
     const { s, id } = setup();
-    expect(flushTotals(id, s.harvests)).toEqual([{ flush: 1, weightG: 400 }, { flush: 2, weightG: 200 }]);
+    expect(flushTotals(id, s.harvests)).toEqual([{ flush: 1, weightG: 400, count: 0 }, { flush: 2, weightG: 200, count: 0 }]);
   });
 
   it('merges notes, milestones and harvests newest first', () => {

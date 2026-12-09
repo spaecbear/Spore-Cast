@@ -8,6 +8,8 @@ export interface BatchStats {
   daysToFirstHarvest: number | null;
   durationDays: number | null; // start to "Batch ended"
   totalYieldG: number;
+  /** Mushrooms picked, summed over harvests that were counted. */
+  totalCount: number;
   flushes: number;
   /** Fresh yield / dry substrate weight, as a percentage. */
   biologicalEfficiency: number | null;
@@ -33,6 +35,7 @@ export function batchStats(batch: Batch, milestones: Milestone[], harvests: Harv
     daysToFirstHarvest: daysToFirstHarvest.length ? Math.min(...daysToFirstHarvest) : null,
     durationDays: milestoneDays.batch_ended ?? null,
     totalYieldG: total,
+    totalCount: hs.reduce((n, h) => n + (h.count ?? 0), 0),
     flushes: new Set(hs.map((h) => h.flushNumber)).size,
     biologicalEfficiency: batch.dryWeightG ? (total / batch.dryWeightG) * 100 : null,
     milestoneDays,
