@@ -1,0 +1,114 @@
+{
+  "blue_oyster": {
+    "facts": [
+      "Oyster mushrooms are carnivorous: their mycelium paralyzes and digests tiny nematodes for extra nitrogen.",
+      "The blue color fades toward grey as the caps mature, and is strongest when fruited cool.",
+      "Oysters are among the fastest gourmet mushrooms to grow, often going from spawn to harvest in about a month.",
+      "Oyster mycelium can break down tough plant fibers, which is why it thrives on straw, cardboard and coffee grounds."
+    ],
+    "milestones": {
+      "first_mycelium": "Fuzzy white spots spreading out from the spawn grains, usually within a few days. A mushroomy, earthy smell is a good sign.",
+      "half_colonized": "White threads knitting the substrate together. Some yellow liquid (metabolites) is normal; green, black or pink patches are not.",
+      "fully_colonized": "Solid white throughout, with the block firm and holding together. Little white knots or bumps mean it is ready to fruit.",
+      "first_pins": "Clusters of tiny blue-grey bumps, often at holes or cuts. They can look like a cluster of matchheads and grow fast.",
+      "first_harvest": "Pick the whole cluster when the cap edges are still curled down, before they flatten and drop spores. Twist and pull at the base.",
+      "second_flush": "Usually smaller than the first. Soaking or rehydrating the block after resting helps it fruit again."
+    }
+  },
+  "grey_oyster": {
+    "facts": [
+      "Grey oyster (Pleurotus ostreatus) is the classic 'oyster mushroom' found growing wild on dead hardwood logs.",
+      "Like other oysters, its mycelium traps and digests nematodes to supplement its diet.",
+      "It is a cold-weather fruiter and often appears in the wild in late autumn and winter.",
+      "Oyster mycelium has been studied for breaking down oils and other pollutants, a process called mycoremediation."
+    ],
+    "milestones": {
+      "first_mycelium": "White, cottony growth spreading from the spawn within a few days.",
+      "half_colonized": "Dense white mycelium over half the substrate. Keep it warm and dark; a sweet mushroom smell is normal.",
+      "fully_colonized": "The block is solid white and firm. A cool-down helps trigger fruiting.",
+      "first_pins": "Small grey-brown knobs forming in clusters. Cooler temperatures and fresh air help them develop.",
+      "first_harvest": "Harvest when caps are full but edges still curl under. Grey caps lighten as they mature.",
+      "second_flush": "Expect a somewhat smaller flush. Rehydrate the block and keep humidity high."
+    }
+  },
+  "pink_oyster": {
+    "facts": [
+      "Pink oyster is a tropical species and loves heat, fruiting happily at temperatures that stall other oysters.",
+      "The pink color fades toward pale tan when cooked.",
+      "Pink oysters are among the fastest colonizers of all gourmet mushrooms.",
+      "Pink oysters don't store well in the fridge and are best cooked within a day or two of picking."
+    ],
+    "milestones": {
+      "first_mycelium": "Fast white growth from the spawn, often visible in just a couple of days when kept warm.",
+      "half_colonized": "Pink oyster mycelium can be thinner and wispier than other oysters, and that is normal. Watch for green mold.",
+      "fully_colonized": "Fully white, sometimes with pink tinges where pins are already starting. Don't wait long; it fruits eagerly.",
+      "first_pins": "Bright pink clusters, often appearing even before you have opened the bag.",
+      "first_harvest": "Pick while the edges still curl. They go from perfect to over-mature quickly, so check daily.",
+      "second_flush": "Often comes back quickly. Keep it warm and humid."
+    }
+  },
+  "golden_oyster": {
+    "facts": [
+      "Golden oysters have a nutty, cashew-like flavor and bright yellow caps.",
+      "Golden oyster has become invasive in parts of the US after escaping from cultivation, so it is best grown indoors.",
+      "Its caps are delicate and thin, so it cooks quickly and doesn't ship well, which makes it rare in stores.",
+      "Golden oysters like warmth and fruit well in summer temperatures."
+    ],
+    "milestones": {
+      "first_mycelium": "White growth spreading from the spawn within a few days.",
+      "half_colonized": "Dense white mycelium. Yellow tints or droplets can appear and are usually fine.",
+      "fully_colonized": "Solid white block, sometimes with yellow spots where pins are forming.",
+      "first_pins": "Tiny bright yellow bumps in clusters.",
+      "first_harvest": "Harvest young, while the caps are still slightly curled. Mature caps get brittle and drop lots of spores.",
+      "second_flush": "Rest, rehydrate and keep it humid for another cluster."
+    }
+  },
+  "lions_mane": {
+    "facts": [
+      "Lion's mane has no gills or cap; it forms cascading icicle-like spines.",
+      "Cooked lion's mane has a texture often compared to crab or lobster.",
+      "Compounds in lion's mane have been studied for nerve growth effects, though research in people is still early.",
+      "In the wild it grows on dead or wounded hardwoods, often high up on the trunk."
+    ],
+    "milestones": {
+      "first_mycelium": "Lion's mane mycelium is thin and wispy, not thick and cottony. It can look like it isn't growing much when it is.",
+      "half_colonized": "Patchy, see-through-looking growth is normal. The bag may not look solid white even when it is doing well.",
+      "fully_colonized": "The substrate is bound together and firm, even if it isn't bright white. Small white blobs mean it is ready.",
+      "first_pins": "Small white knobs at the cut or opening that slowly grow tiny bumps, which become spines.",
+      "first_harvest": "Harvest when the spines are about 0.5 to 1 cm long, before the tips yellow or brown. It should feel firm, not spongy.",
+      "second_flush": "Often grows from the same spot. Trim any leftover base and keep humidity high."
+    }
+  },
+  "shiitake": {
+    "facts": [
+      "Shiitake has been cultivated on logs in East Asia for about a thousand years.",
+      "Shiitake blocks turn brown and form a bark-like crust before fruiting, much like a log.",
+      "Drying shiitake in sunlight, gills up, can greatly increase its vitamin D content.",
+      "Shiitake contains lentinan, a compound that has been studied for immune effects."
+    ],
+    "milestones": {
+      "first_mycelium": "White growth from the spawn. Shiitake colonizes more slowly than oysters, so be patient.",
+      "half_colonized": "White mycelium spreading, sometimes with bumps or popcorn-like blisters. This is normal.",
+      "fully_colonized": "Fully white at first, then it browns over weeks. Bumps, browning and a leathery skin mean it is maturing toward fruiting.",
+      "first_pins": "Small brown knobs pushing through the crust, often after a cold soak or temperature drop.",
+      "first_harvest": "Harvest when the caps are mostly open but the edges are still slightly curled under and the gills are intact.",
+      "second_flush": "Let the block rest a week or two, then cold soak it again to trigger the next flush."
+    }
+  },
+  "wine_cap": {
+    "facts": [
+      "Wine caps (Stropharia rugosoannulata) are also called garden giants and can grow very large.",
+      "They are great companions in vegetable gardens, turning wood chips into rich soil.",
+      "The burgundy caps fade to tan as they age, so color is a good sign of freshness.",
+      "Wine cap beds can keep producing for years when topped up with fresh wood chips."
+    ],
+    "milestones": {
+      "first_mycelium": "White, rope-like strands (rhizomorphs) through the wood chips when you dig in gently.",
+      "half_colonized": "Thick white strands across much of the bed. Keep the bed moist but not soggy.",
+      "fully_colonized": "White mycelium throughout the chips. Fruiting usually follows warm rains or a casing layer.",
+      "first_pins": "Small white-stemmed buttons with reddish caps pushing up through the chips.",
+      "first_harvest": "Pick while the caps are still rounded and the veil underneath is intact, before they flatten out. Older caps get tough and buggy.",
+      "second_flush": "More buttons appear after the next rains. Wine caps often fruit in waves through the season."
+    }
+  }
+}
