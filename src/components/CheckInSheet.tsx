@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { daysBetween, formatShort, todayStr } from '../lib/dates';
+import { milestoneHint } from '../lib/guide';
 import { MILESTONE_LABELS } from '../lib/labels';
 import type { Task } from '../lib/types';
 import { completeTask, logMilestone, previewMilestone } from '../store/actions';
@@ -37,6 +38,12 @@ export function CheckInSheet({ task, onClose }: { task: Task | null; onClose: ()
   return (
     <Sheet visible={!!task && !!m} onClose={onClose} title={m ? `${MILESTONE_LABELS[m]} yet?` : ''}>
       {batch && <Body muted style={{ fontSize: 13 }}>{batch.name}</Body>}
+      {batch && m && milestoneHint(batch.speciesId, m) && (
+        <Body style={{ fontSize: 14 }}>
+          <Body style={{ fontSize: 14, fontFamily: fonts.bodySemiBold }}>What to look for: </Body>
+          {milestoneHint(batch.speciesId, m)}
+        </Body>
+      )}
       <FieldLabel>If so, when did it happen?</FieldLabel>
       <DateField value={date} onChange={setDate} max={today} min={batch?.startDate} />
       {shift && (

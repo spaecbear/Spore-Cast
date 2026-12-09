@@ -9,6 +9,7 @@ import { MilestoneChips } from '../../src/components/MilestoneChips';
 import { ObservationSheet } from '../../src/components/Observations';
 import { FlushBars, GrowthChart } from '../../src/components/Charts';
 import { Journal } from '../../src/components/Journal';
+import { GuideCard } from '../../src/components/GuideCard';
 import { ScreenBackground } from '../../src/components/Paper';
 import { PhaseTimeline } from '../../src/components/PhaseTimeline';
 import { SchedulePreview } from '../../src/components/SchedulePreview';
@@ -119,6 +120,8 @@ export default function BatchDetailScreen() {
         <Section title="Milestones">
           <MilestoneChips batch={batch} />
         </Section>
+
+        <GuideCard batch={batch} />
 
         {!ended && (
           <Card>

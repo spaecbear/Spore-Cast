@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { formatShort, todayStr } from '../lib/dates';
+import { milestoneHint } from '../lib/guide';
 import { END_REASON_LABELS, MILESTONE_LABELS, MILESTONE_ORDER } from '../lib/labels';
 import type { Batch, EndReason, MilestoneType } from '../lib/types';
 import { endBatch, logMilestone, milestoneDates, milestoneEstimates, removeMilestone, reopenBatch } from '../store/actions';
@@ -76,6 +77,9 @@ export function MilestoneChips({ batch }: { batch: Batch }) {
       })}
 
       <Sheet visible={!!editing} onClose={close} title={editing ? MILESTONE_LABELS[editing] : ''}>
+        {editing && milestoneHint(batch.speciesId, editing) && (
+          <Body muted style={{ fontSize: 14 }}>{milestoneHint(batch.speciesId, editing)}</Body>
+        )}
         <FieldLabel>Date</FieldLabel>
         <DateField value={date} onChange={setDate} max={todayStr()} />
         {isEnd ? (
