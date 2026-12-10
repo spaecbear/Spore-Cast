@@ -12,7 +12,8 @@ import { Journal } from '../../src/components/Journal';
 import { GuideCard } from '../../src/components/GuideCard';
 import { ScreenBackground } from '../../src/components/Paper';
 import { PhaseTimeline } from '../../src/components/PhaseTimeline';
-import { SchedulePreview } from '../../src/components/SchedulePreview';
+import { StepTimeline } from '../../src/components/StepTimeline';
+import { timelineSteps } from '../../src/lib/timeline';
 import { FieldLabel, Input, Sheet } from '../../src/components/Sheet';
 import { Body, Button, Card, EmptyState, Heading } from '../../src/components/ui';
 import { formatShort, todayStr } from '../../src/lib/dates';
@@ -22,7 +23,7 @@ import { batchJournal, flushTotals, yieldCurve } from '../../src/lib/insights';
 import { batchStats } from '../../src/lib/stats';
 import { formatWeight, formatYield, gToOz, parseWeight, preferredMeasure, type YieldMeasure } from '../../src/lib/units';
 import { ChipRow } from '../../src/components/Chips';
-import { batchSchedule, deleteBatch, updateBatch } from '../../src/store/actions';
+import { batchSchedule, deleteBatch, milestoneDates, updateBatch } from '../../src/store/actions';
 import { deletePhoto } from '../../src/store/photos';
 import { applySpeciesToBatch, batchOutOfDate } from '../../src/store/species';
 import { useStore } from '../../src/store/StoreProvider';
@@ -33,7 +34,7 @@ export default function BatchDetailScreen() {
   const { state, update } = useStore();
   const { colors } = useTheme();
   const [sheet, setSheet] = useState<'obs' | 'harvest' | 'dry' | 'notes' | null>(null);
-  const [showPlan, setShowPlan] = useState(false);
+  const [showSteps, setShowSteps] = useState(false);
   const [dryText, setDryText] = useState('');
   const [notesText, setNotesText] = useState('');
   const [measureChoice, setMeasureChoice] = useState<YieldMeasure | null>(null);
@@ -93,8 +94,16 @@ export default function BatchDetailScreen() {
             </Body>
           )}
           {!ended && (
-            <View style={{ marginTop: 12 }}>
-              <PhaseTimeline phases={schedule.phases} today={today} />
+            <View style={{ marginTop: 12, gap: 10 }}>
+              <Pressable onPress={() => setShowSteps(!showSteps)} accessibilityRole="button">
+                <PhaseTimeline phases={schedule.phases} today={today} />
+                <Body style={{ color: colors.accent, fontSize: 13, marginTop: 6 }}>{showSteps ? 'Hide steps ▴' : 'Show all steps ▾'}</Body>
+              </Pressable>
+              {showSteps && (
+                <View style={{ marginTop: 6 }}>
+                  <StepTimeline steps={timelineSteps(schedule, batch.phases, milestoneDates(state, batch.id), today)} today={today} />
+                </View>
+              )}
             </View>
           )}
         </Card>
@@ -189,18 +198,6 @@ export default function BatchDetailScreen() {
           </Pressable>
         </Section>
 
-        {!ended && (
-          <>
-            <Pressable onPress={() => setShowPlan(!showPlan)}>
-              <Heading style={{ fontSize: 18, marginTop: 4 }}>{showPlan ? '▾' : '▸'} Phase plan</Heading>
-            </Pressable>
-            {showPlan && (
-              <Card>
-                <SchedulePreview schedule={schedule} />
-              </Card>
-            )}
-          </>
-        )}
 
         <View style={{ marginTop: 16 }}>
           <Button title="Delete batch" variant="ghost" onPress={confirmDelete} />
