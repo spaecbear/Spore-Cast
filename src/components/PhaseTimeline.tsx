@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { daysBetween } from '../lib/dates';
 import type { PhaseInstance } from '../lib/schedule';
 import { useTheme } from '../theme';
+import { phaseColor } from './StepTimeline';
 import { Body } from './ui';
 
 /** Horizontal bar of phases sized by length, with a marker for today. */
@@ -11,8 +12,7 @@ export function PhaseTimeline({ phases, today }: { phases: PhaseInstance[]; toda
   const start = phases[0].start;
   const total = Math.max(1, daysBetween(start, phases[phases.length - 1].end));
   const pos = Math.min(1, Math.max(0, daysBetween(start, today) / total));
-  const color = (p: PhaseInstance) =>
-    p.kind === 'colonization' ? colors.moss : p.kind === 'rest' ? colors.spore : p.kind === 'initiation' ? colors.inkMuted : colors.accent;
+  const color = (p: PhaseInstance) => phaseColor(colors, p.kind);
   const current = phases.find((p) => p.start <= today && today < p.end);
 
   return (
